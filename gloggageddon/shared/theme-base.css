@@ -1,0 +1,68 @@
+/* Fælles visuelle byggeklodser, styret 100 % af CSS-variabler fra temafilen
+   (sat af GG.applyTheme). Bruges af forside, telefonside og spil. */
+:root {
+  --c-bg: #222; --c-bg2: #111; --c-paper: #f3e6c8; --c-paper2: #e8d4a6; --c-ink: #3a2412; --c-ink-soft: #6b4a2a;
+  --c-accent: #c8202f; --c-accent2: #1f7a3a; --c-gold: #d9a520; --c-glow: #39ff6a; --c-btn: #c8202f; --c-btn-ink: #fff;
+  --c-btn2: #1f7a3a; --c-good: #2f9e44; --c-bad: #c8202f; --c-rod-a: #7a4a24; --c-rod-b: #3e2410; --c-knob: #d9a520;
+  --c-paper-border: #b98a4a; --c-light-1: #ff3b3b; --c-light-2: #ffd23f; --c-light-3: #39ff6a; --c-light-4: #4fc3ff;
+  --font-display: Georgia, serif; --font-body: Georgia, serif; --font-pixel: 'Courier New', monospace;
+}
+
+img.px, canvas.px, .px { image-rendering: pixelated; image-rendering: crisp-edges; }
+
+/* Papir */
+.paper-tex {
+  background-color: var(--c-paper);
+  background-image: var(--svg-paper), radial-gradient(ellipse at center, transparent 55%, rgba(80, 40, 0, 0.18) 100%);
+  background-size: 300px 300px, 100% 100%;
+  color: var(--c-ink);
+}
+
+/* ---------- Pergamentrulle ---------- */
+.scroll { position: relative; display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 18px 30px rgba(0,0,0,.55)); }
+.scroll .rod {
+  position: relative; z-index: 2; width: calc(100% + 60px); height: 38px; border-radius: 19px;
+  background: linear-gradient(180deg, var(--c-rod-a) 0%, var(--c-rod-b) 55%, var(--c-rod-a) 100%);
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.25), 0 4px 6px rgba(0,0,0,.4);
+}
+.scroll .rod::before, .scroll .rod::after {
+  content: ''; position: absolute; top: -9px; width: 56px; height: 56px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff8 0 12%, var(--c-knob) 30%, var(--c-rod-b) 100%);
+}
+.scroll .rod::before { left: -30px; } .scroll .rod::after { right: -30px; }
+.scroll .paper {
+  position: relative; width: 100%; overflow: hidden; max-height: 0;
+  transition: max-height .75s cubic-bezier(.3,.9,.3,1);
+  border-left: 6px solid var(--c-paper-border); border-right: 6px solid var(--c-paper-border);
+}
+.scroll.open .paper { max-height: 990px; }
+.scroll .paper .edge { position: absolute; left: 0; right: 0; height: 34px; background-repeat: repeat-x; background-size: 120px 34px; pointer-events: none; z-index: 1; }
+.scroll .paper .edge.top { top: 0; background-image: var(--svg-edgeTop); }
+.scroll .paper .edge.bottom { bottom: 0; background-image: var(--svg-edgeBottom); }
+.scroll .content { position: relative; padding: 46px 70px 50px; }
+.scroll .seal {
+  position: absolute; z-index: 3; right: -10px; bottom: -34px; width: 120px; height: 120px;
+  background: var(--svg-seal) center / contain no-repeat; transform: rotate(-12deg) scale(0);
+  transition: transform .45s cubic-bezier(.3,1.6,.5,1) .55s;
+}
+.scroll.open .seal { transform: rotate(-12deg) scale(1); }
+.scroll .deco-corner { position: absolute; width: 90px; height: 90px; background: var(--svg-corner) center / contain no-repeat; z-index: 2; pointer-events: none; }
+.scroll .deco-corner.tl { left: -6px; top: 16px; }
+.scroll .deco-corner.tr { right: -6px; top: 16px; transform: scaleX(-1); }
+
+/* ---------- Knapper ---------- */
+.btn {
+  font: 700 1em var(--font-display); color: var(--c-btn-ink); background: var(--c-btn);
+  border: 4px solid var(--c-ink); border-radius: 14px; padding: .45em 1.1em; cursor: pointer;
+  box-shadow: 0 6px 0 var(--c-ink), inset 0 3px 0 rgba(255,255,255,.3); position: relative; top: 0;
+  transition: transform .08s, box-shadow .08s; text-shadow: 0 2px 0 rgba(0,0,0,.35);
+}
+.btn:hover { transform: translateY(-2px) rotate(-.6deg); }
+.btn:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--c-ink); }
+.btn.alt { background: var(--c-btn2); }
+.btn.gold { background: var(--c-gold); color: var(--c-ink); text-shadow: none; }
+.btn.ghost { background: transparent; color: var(--c-ink); text-shadow: none; }
+.btn.good { background: var(--c-good); }
+.btn.bad { background: var(--c-bad); }
+.btn[disabled] { opacity: .4; cursor: not-allowed; transform: none; }
+.btn .key { display: inline-block; font: 700 .6em var(--font-pixel); background: rgba(0,0,0,.3); border-radius: 6px; padding: .1em .4em; margin-left: .5em; vertical-align: middle; }
