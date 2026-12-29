@@ -1,4 +1,4 @@
-/* Etape 2 – temaneutral dansk tekst og indhold: butik, ulemper, superkræfter, begivenheder,
+/* Etape 2 – temaneutral dansk tekst og indhold: butik, kort, begivenheder,
    spillederpanel, autosave og de 8 nye udfordringer. INGEN højtidsord her – temaerne lægger
    navne, varer og ekstra indhold oveni (se jul-etape2.js og nytaar-etape2.js). */
 window.GG = window.GG || {};
@@ -6,49 +6,28 @@ window.GG = window.GG || {};
   'use strict';
 
   Object.assign(L.text, {
-    felt_shop: 'Sortbørsen',
     felt_event: 'Begivenhed',
     smilKort: 'smil',
-    skjoldBrugt: '🛡️ {hold}s chance-skjold tog smækket. Ingen smil tabt.',
+    skjoldBrugt: '🛡️ {hold}s skjold tog smækket. Ingen smil tabt.',
     drikkeHint: 'Til: baren byder på skåleopgaver med drikke. Fra: alle opgaver er alkoholfri.',
     sprungetOver: 'Spillederen sprang udfordringen over.',
     effSprunget: 'Spillederen sprang straffen over. Heldige jer.',
 
     /* --- Butik --- */
     butikTitel: 'Sortbørsen',
-    butikHilsen: ['Nå. Kunder. Jeg HADER kunder. Hvad skal {hold} have?', 'Kom ind, kom ind. Rør ikke ved noget, du ikke kan betale.', 'Mine priser er faste. Min moral er det ikke.'],
-    butikFor: '{hold} har <b>{n} smil</b> at handle for',
-    butikPowerups: 'Power-ups (til jer selv)',
-    butikUlemper: 'Ulemper (til et andet hold)',
-    butikInventar: 'I har',
-    butikIntet: 'ingenting. Absolut ingenting.',
-    butikFaerdig: 'Færdig – vi går',
-    butikFinale: 'Spillet er slut om lidt. Nu kan I kun købe ting til finalen.',
-    butikVaelgMaal: 'Hvem skal have {ikon} {navn}? Klik på et hold.',
-    butikKoebt: 'Solgt! {ikon} {navn} er jeres. Ingen returret.',
-    butikLukket: 'Lukket',
-    butikLukketTekst: 'Strømmen er gået. Butikken er lukket resten af akten. Kom igen, når lyset virker.',
-    butikLukketToast: '🔌 Strømsvigt: Sortbørsen holder lukket. Ingen handel i denne akt.',
+    butikHilsen: ['Nå. Kunder. Jeg HADER kunder. Hvem vil have hvad?', 'Kom ind, kom ind. Rør ikke ved noget, du ikke kan betale.', 'Mine priser er faste. Min moral er det ikke.'],
+    butikFaerdig: 'Start runden',
+    butikVaelgMaal: '{hold}: hvem skal I stjæle fra med {ikon} {navn}?',
+    butikLukketToast: '🔌 Strømsvigt: Sortbørsen holder lukket. Ingen handel i denne runde.',
     butikLukketKort: '🔌 butik lukket',
-    butikBanner: 'SORTBØRSEN ÅBNER',
-    butikBanner2: 'sidste plads handler først',
 
-    /* --- Ulemper og skjold --- */
-    harmRamt: '{ikon} <b>{maal}</b> fik {navn}. Det var {hold}. Bare så I ved det.',
-    harmBlokeret: '🔰 <b>{maal}</b> havde et skjold. {navn} prellede af. Skjoldet er brugt.',
+    /* --- Tyveri og skjold --- */
+    harmBlokeret: '🛡️ <b>{maal}</b> havde et skjold. {navn} prellede af. Skjoldet er brugt.',
     harmTyveri: '{ikon} {navn}: <b>{hold}</b> stjal <b>{n} smil</b> fra {maal}.',
-    venstreAktiv: '{ikon} {navn}: tegneren må KUN bruge den hånd, de ikke plejer at skrive med!',
-    gasAktiv: '{ikon} {navn}: hele holdet svarer med LUKKEDE ØJNE i denne udfordring. Spillederen læser op.',
     faeldeTitel: 'FÆLDE!',
     faeldeTekst: 'Nogen lagde en fælde her i nattens mørke – og {hold} trådte lige i den.',
     faeldeMinus: '−1 smil',
     faeldeSkjold: '{ikon} Skjoldet tog fælden. Ingen smil tabt.',
-    kildeKnap: 'Brug {navn} ({hold})',
-    kildeBrugt: '📚 {hold} brugte {navn}. To forkerte svar forsvandt.',
-    brugTurbo: '{ikon} Brug {navn}',
-    turboKlar: '{ikon} {navn} aktiv – I slår to gange!',
-    turboToast: 'Turbo: {a} + {b} = <b>{n} felter</b>',
-    brugLiv: '{ikon} Brug {navn} – prøv igen',
 
     /* --- Indhentningsbonus og dobbelt --- */
     medlidenhedMaerke: '🧸 Medlidenhedsbonus aktiveret',
@@ -61,18 +40,9 @@ window.GG = window.GG || {};
     praemieVundet: '🎁 I vandt en gratis power-up!',
     praemieFik: '🎁 {hold} fik {ikon} {navn}.',
 
-    /* --- Superkræfter --- */
-    figKraft: 'Superkraft',
-    figKraftHint: '(kan bruges én gang pr. akt)',
-    pwOverskrift: 'Superkraft',
-    pwBrug: '{ikon} {navn}: {kraft}',
-    pwFikserNy: '{ikon} {navn}: ny udfordring',
-    pwFikserSpring: '{ikon} {navn}: spring over',
-    pwBrugt: '{ikon} <b>{navn}</b> bruger <b>{kraft}</b>!',
-    kenderToast: '{ikon} <b>{navn}</b> bruger {kraft}: spørg én i rummet om hjælp – lige nu!',
-    salgTekst: '<b>{navn}</b> har 20 sekunder til at sælge {hold} til rummet. Hvorfor fortjener I flere smil? Overbevis os.',
-    salgFaerdig: 'Færdig med talen',
-    salgStem: 'Rummet stemmer: hvor mange bonus-smil fortjener {hold}?',
+    /* --- Startkort --- */
+    figKraft: 'Startkort',
+    figKraftHint: '(holdet får det med fra start)',
 
     /* --- Begivenheder --- */
     begivenhedBanner2: 'BEGIVENHED',
@@ -80,7 +50,7 @@ window.GG = window.GG || {};
     evRegn: '<b>+1 smil</b> til alle hold.',
     evStormloeb: 'Holdene har <b>byttet plads</b> på brættet.',
     evVaagner: 'Alle smil fra felter og udfordringer tæller <b>dobbelt</b> resten af runden.',
-    evStroem: 'Sortbørsen er <b>lukket</b> resten af akten.',
+    evStroem: 'Sortbørsen er <b>lukket</b> i denne runde.',
     evGave: '<b>{hold}</b> fik en gratis {ikon} {navn}.',
 
     /* --- Resultat --- */
@@ -93,7 +63,6 @@ window.GG = window.GG || {};
 
     /* --- Duel og lyn med A–D --- */
     duelSkrivBogstav: '📝 Begge hold skriver BOGSTAVET (A–D) på papir – ingen råb!',
-    duelDom: 'Dommen: point til <b>{v}</b>.',
     lynRegelMC: 'Kun {navn} må svare. Sig bogstavet højt – spillederen klikker. Rigtigt = +1 smil til {hold}.',
 
     /* --- Nye udfordringer --- */

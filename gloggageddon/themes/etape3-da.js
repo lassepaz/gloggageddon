@@ -18,7 +18,6 @@ window.GG = window.GG || {};
     finaleReglerKnap: 'Hvordan virker det?',
     finaleReglerTitel: 'Sådan løser I gåden',
     finaleRegler: '• Gåden står på skærmen. Svaret er enten <b>én af jer</b> eller <b>et ord</b>.<br>• Hvert {n}. sekund får ét hold et <b>hint</b>, mens de andre vender ryggen til. Det bedst placerede hold får først.<br>• Ved I svaret? Tryk holdets <b>tast</b> (eller klik på holdet). Tiden stopper, og I svarer.<br>• Forkert svar = <b>NEJ!</b> og holdet er frosset i {f} sekunder.<br>• Rigtigt svar = <b>{sut}</b> og <b>+{smil} smil</b>.',
-    finaleKuponer: '{n} fra Hint-kuponer',
     finaleStart: 'Vis gåden!',
     finaleBuzzHint: 'Tryk holdets tast (1–6) for at buzze.',
     finaleGivOp: 'Afslør svaret',
@@ -53,6 +52,10 @@ window.GG = window.GG || {};
 
     /* Hints (værdier er spillernes egne svar) */
     fh_ret: 'Personens yndlingsret er <b>{v}</b>.',
+    fh_million: 'Ville bruge en million på: <b>{v}</b>',
+    fh_barndom: 'Ville som barn være: <b>{v}</b>',
+    fh_irriterer: 'Bliver irriteret over: <b>{v}</b>',
+    fh_elevator: 'Vil helst sidde fast i en elevator med: <b>{v}</b>',
     fh_film: 'Personens yndlingsfilm er <b>{v}</b>.',
     fh_sang: 'Personens yndlingssang i højtiden er <b>{v}</b>.',
     fh_tal: 'Tallet <b>{v}</b> siger noget om personen: {om}.',

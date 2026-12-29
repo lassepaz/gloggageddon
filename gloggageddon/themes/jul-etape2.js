@@ -1,4 +1,4 @@
-/* JUL – etape 2: Gløgg-Gollums Sortbørs, superkræfter, begivenheder, nyt indhold, regelbog og tutorial.
+/* JUL – etape 2: Gløgg-Gollums Sortbørs og kort, begivenheder, nyt indhold, regelbog og tutorial.
    Lægges oven på temaet fra jul.js (samme tema-objekt). */
 window.GG = window.GG || {};
 (function () {
@@ -6,26 +6,11 @@ window.GG = window.GG || {};
   GG.extendTheme('jul', {
     /* ---------- Butikken ---------- */
     shopItems: [
-      { id: 'turbo', type: 'power', ikon: '🦌', navn: 'Rensdyr-turbo', pris: 2, tekst: 'Slå terningen to gange på jeres næste tur.' },
-      { id: 'liv', type: 'power', ikon: '❤️', navn: 'Ekstra liv', pris: 3, tekst: 'Prøv en fejlet udfordring igen.' },
-      { id: 'kilde', type: 'power', ikon: '📚', navn: 'Kildehenvisning', pris: 3, tekst: 'Fjern to forkerte svar i et quizspørgsmål.' },
-      { id: 'hint', type: 'power', ikon: '🎟️', navn: 'Hint-kupon', pris: 4, finale: true, tekst: 'Gemmes til finalen. Den kommer. Den er grim.' },
-      { id: 'frys', type: 'harm', ikon: '❄️', navn: 'Sneboldfrys', pris: 2, tekst: 'Holdet springer sin næste tur over.' },
-      { id: 'venstre', type: 'harm', ikon: '✋', navn: 'Venstrehånd', pris: 2, tekst: 'Næste tegne-udfordring med den forkerte hånd.' },
-      { id: 'gas', type: 'harm', ikon: '😵', navn: 'Gløgg-gas', pris: 3, tekst: 'Holdet svarer med lukkede øjne i næste udfordring.' },
-      { id: 'tyveri', type: 'harm', ikon: '💰', navn: 'Grinch-tyveri', pris: 4, tekst: 'Stjæl 2 smil fra et andet hold.' },
-      { id: 'skjold', type: 'shield', ikon: '🔰', navn: 'Skjold', pris: 3, tekst: 'Blokerer den næste ulempe mod jer. Maks ét ad gangen.' },
+      { id: 'dobbelt', type: 'power', ikon: '✖️2', navn: 'Doubler', pris: 1, tekst: 'Brug den før en udfordring. Klarer I den, får I dobbelt smil.' },
+      { id: 'skip', type: 'power', ikon: '⏭️', navn: 'Skip', pris: 1, tekst: 'Slip for en udfordring, og træk en ny.' },
+      { id: 'skjold', type: 'power', ikon: '🛡️', navn: 'Skjold', pris: 1, tekst: 'Virker af sig selv, næste gang I mister smil.' },
+      { id: 'tyveri', type: 'harm', ikon: '💰', navn: 'Grinch-tyveri', pris: 2, tekst: 'Tag 2 smil fra et andet hold – med det samme.' },
     ],
-    /* ---------- Superkræfter ---------- */
-    superpowers: [
-      { id: 'feltraab', ikon: '📣', navn: 'Feltråb', tekst: 'Fejlede I en udfordring? Råb op – og prøv igen.' },
-      { id: 'foerstehjaelp', ikon: '🩹', navn: 'Førstehjælp', tekst: 'Mistede I smil? Få 1 tilbage.' },
-      { id: 'salgstale', ikon: '🎤', navn: 'Salgstalen', tekst: '20 sekunders pitch. Rummet giver 0–2 bonus-smil.' },
-      { id: 'kildekritik', ikon: '🔎', navn: 'Kildekritik', tekst: 'Få rummet til at dømme et duel-svar igen.' },
-      { id: 'fikser', ikon: '🔧', navn: 'Fikser det', tekst: 'Træk en anden udfordring – eller spring den over.' },
-      { id: 'kenderen', ikon: '📞', navn: 'Kender en', tekst: 'Spørg én i rummet om hjælp til et svar.' },
-    ],
-    /* ---------- Begivenheder ---------- */
     events: [
       { id: 'storm', vaegt: 3, navn: 'Snestorm', tekst: 'En iskold vind fejer hen over brættet. Alle mister fodfæstet.' },
       { id: 'regn', vaegt: 3, navn: 'Gløggregn', tekst: 'Det regner med varm gløgg. Ingen ved hvorfor. Ingen klager.' },
@@ -72,34 +57,29 @@ window.GG = window.GG || {};
     },
 
     sprites: {
-      felt_shop: { w: 24, h: 24, ops: [['C', 'Y', 12, 12, 10], ['C', 'y', 12, 11, 9], ['E', 'b', 12, 15, 7, 5], ['R', 'b', 9, 7, 6, 4], ['R', 'B', 8, 9, 8, 1],
-        ['G', 10, 11, ['.#.', '###', '#..', '###', '..#', '###', '.#.'], { '#': 'y' }]] },
       felt_event: { w: 24, h: 24, ops: [['C', 'C', 12, 12, 10], ['C', 'c', 12, 11, 9], ['T', 'y', 13, 3, 7, 13, 12, 13], ['T', 'y', 11, 21, 17, 11, 12, 11]] },
     },
 
     /* ---------- Regelbog: nye kapitler ---------- */
     rulebookNew: [
-      { title: 'Butik', html: '<p><b>Gløgg-Gollums Sortbørs</b> åbner, når et hold lander på butiksfeltet (sækken med $), og for alle hold, når en akt slutter – sidste plads handler først. Man betaler med smil.</p><p><b>Power-ups:</b> 🦌 Rensdyr-turbo (2) – slå to gange · ❤️ Ekstra liv (3) – prøv en fejlet udfordring igen · 📚 Kildehenvisning (3) – fjern to forkerte svar · 🎟️ Hint-kupon (4) – gemmes til finalen.</p><p><b>🔰 Skjold (3)</b> blokerer den næste ulempe mod holdet. Maks ét ad gangen.</p><p>Det, I har købt, vises som små ikoner på smil-tavlen.</p>' },
-      { title: 'Ulemper', html: '<p>Ulemper købes i Sortbørsen og gives til et andet hold – man vælger målet med musen.</p><p>❄️ <b>Sneboldfrys</b> (2) – holdet springer næste tur over · ✋ <b>Venstrehånd</b> (2) – næste tegne-udfordring med den forkerte hånd · 😵 <b>Gløgg-gas</b> (3) – lukkede øjne i næste udfordring · 💰 <b>Grinch-tyveri</b> (4) – stjæl 2 smil.</p><p>Har målet et 🔰 skjold, preller ulempen af, og skjoldet er brugt. Pengene er også brugt. Øv.</p>' },
-      { title: 'Superkræfter', html: '<p>Hver spiller vælger én superkraft, når figuren laves. Den kan bruges <b>én gang pr. akt</b> – en lille knap dukker op, når den passer.</p><p>📣 <b>Feltråb</b> – prøv en fejlet udfordring igen · 🩹 <b>Førstehjælp</b> – få 1 smil tilbage efter et tab · 🎤 <b>Salgstalen</b> – 20 sekunders pitch, rummet giver 0–2 smil · 🔎 <b>Kildekritik</b> – rummet dømmer et duel-svar igen · 🔧 <b>Fikser det</b> – træk en ny udfordring eller spring over · 📞 <b>Kender en</b> – spørg én i rummet om hjælp.</p>' },
-      { title: 'Begivenheder', html: '<p>Cirka hver tredje runde sker der noget ved rundens start:</p><p>🌨️ <b>Snestorm</b> – alle 2 felter tilbage · 🍷 <b>Gløggregn</b> – +1 smil til alle · 🦌 <b>Rensdyr-stormløb</b> – holdene bytter plads · 👶 <b>{boss} vågner</b> – dobbelte smil hele runden · 🔌 <b>Strømsvigt</b> – butikken lukket resten af akten · 🎁 <b>Gaveskred</b> – et tilfældigt hold får en gratis power-up.</p><p><b>Medlidenhedsbonus:</b> ligger et hold alene sidst, får det +1 på terningen og +1 ekstra smil for en klaret udfordring.</p>' },
-      { title: 'Nye udfordringer', html: '<p>Udfordringerne trækkes tilfældigt, og alle kommer, før nogen gentages.</p><p><b>Nynne-bunkeren</b> – nyn en sang, de andre gætter · <b>Blind tegning</b> – tegn med lukkede øjne, makkeren guider · <b>Kildefeltet</b> – ægte forskning eller opdigtet? · <b>Grinchens nat</b> – alle lukker øjnene, ét hold stjæler eller lægger en usynlig fælde · <b>Hemmelig mission</b> – gennemfør den inden næste rundes slutning (+2) · <b>Lynrunden</b> – 30 sekunder med A–D-spørgsmål · <b>Ud af sofaen</b> – hent, byg, bevæg · <b>Gløggbaren</b> – skål og vind en power-up (alkoholfri, hvis drikke er slået fra).</p><p>Alle quizspørgsmål har nu svarmulighederne <b>A–D</b>.</p>' },
+      { title: 'Butik og kort', html: '<p><b>Gløgg-Gollums Sortbørs</b> åbner for alle hold ved starten af hver runde (fra 2. runde). Hvert hold må købe <b>én ting pr. runde</b> og betaler med smil. Man kan ikke købe et kort, man allerede har.</p><p>✖️2 <b>Doubler</b> (1 smil) – brug den, før I går i gang med en udfordring. Klarer I den, tæller den dobbelt.</p><p>⏭️ <b>Skip</b> (1 smil) – træk en ny udfordring i stedet for den, I fik.</p><p>🛡️ <b>Skjold</b> (1 smil) – beskytter af sig selv, næste gang I ville miste smil: tyveri, duel, fælde eller et surt chancekort.</p><p>💰 <b>Grinch-tyveri</b> (2 smil) – tag 2 smil fra et andet hold. Har holdet et skjold, får I ingenting.</p><p>Hver spiller vælger også <b>ét startkort</b>, når figuren laves. Holdets kort vises på smil-tavlen. Doubler og Skip bruges med knapperne på «Vi er klar»-skærmen.</p>' },
+      { title: 'Begivenheder', html: '<p>Cirka hver tredje runde sker der noget ved rundens start:</p><p>🌨️ <b>Snestorm</b> – alle 2 felter tilbage · 🍷 <b>Gløggregn</b> – +1 smil til alle · 🦌 <b>Rensdyr-stormløb</b> – holdene bytter plads · 👶 <b>{boss} vågner</b> – dobbelte smil hele runden · 🔌 <b>Strømsvigt</b> – butikken lukket i den runde · 🎁 <b>Gaveskred</b> – et tilfældigt hold får et gratis kort.</p><p><b>Medlidenhedsbonus:</b> ligger et hold alene sidst, får det +1 på terningen og +1 ekstra smil for en klaret udfordring.</p>' },
+      { title: 'Gæt på hinanden', html: '<p>Lidt over halvdelen af udfordringerne handler om jer selv. Fakta om jeres eget hold bruges aldrig mod jer.</p><p><b>Hvad svarede de?</b> – 3 spørgsmål om de andre gæster med fire svar. Find det, personen selv har skrevet.</p><p><b>Hvem sagde hvad?</b> – 3–4 svar på det samme spørgsmål. Sæt de rigtige navne på (75 sek.).</p><p><b>Rummet peger</b> – «Hvem ville først fare vild i IKEA?» I gætter på én, og så peger alle andre på samme tid.</p><p><b>Over eller under</b> – er det rigtige tal højere eller lavere end det, skærmen viser?</p><p>Alle fire giver <b>+1 smil pr. rigtigt gæt</b>. Mangler der svar fra gæsterne, vælger spillet bare en anden udfordring.</p>' },
+      { title: 'Flere udfordringer', html: '<p>Udfordringerne trækkes tilfældigt, og dem I har prøvet mindst, kommer først.</p><p><b>Nynne-bunkeren</b> – nyn en sang, de andre gætter · <b>Blind tegning</b> – tegn med lukkede øjne, makkeren guider · <b>Kildefeltet</b> – ægte forskning eller opdigtet? · <b>Grinchens nat</b> – alle lukker øjnene, ét hold stjæler eller lægger en usynlig fælde · <b>Hemmelig mission</b> – gennemfør den inden næste rundes slutning (+2) · <b>Lynrunden</b> – 30 sekunder med A–D-spørgsmål · <b>Ud af sofaen</b> – hent, byg, bevæg · <b>Gløggbaren</b> – skål og vind et gratis kort (alkoholfri, hvis drikke er slået fra).</p>' },
       { title: 'Spillederpanel', html: '<p>Tryk <b>G</b> (eller den lille ⚙ nederst til højre). Spillet pauser. Panelet viser <b>aldrig</b> svar eller fakta – kun hold, tal og knapper.</p><p>Her kan spillederen: give/tage smil · flytte et hold ét felt · fortryde sidste handling · springe en udfordring over eller trække en ny · sætte på pause · afslutte akten · eksportere og importere spillet som fil.</p><p>Spillet <b>gemmer automatisk</b>. Lukker browseren, spørger spillet ved næste start: «Fortsæt fra runde X?»</p>' },
     ],
     tutorialPatch: {
-      'Felterne': { sprites: ['felt_challenge', 'felt_bonus', 'felt_nisse_says', 'felt_chance', 'felt_shop', 'felt_plain'],
-        text: '<b>Rødt !</b> = udfordring. <b>Gult smil</b> = gratis smil. <b>Grøn nissehue</b> = "{boss} siger". <b>Lilla ?</b> = CHANCEN. <b>Guld-sæk</b> = Gløgg-Gollums Sortbørs: køb power-ups og ulemper for jeres smil. <b>Grå sten</b> = der sker ingenting.' },
+      'Felterne': { sprites: ['felt_challenge', 'felt_bonus', 'felt_nisse_says', 'felt_chance', 'felt_plain'],
+        text: '<b>Rødt !</b> = udfordring. <b>Gult smil</b> = gratis smil. <b>Grøn nissehue</b> = "{boss} siger". <b>Lilla ?</b> = CHANCEN. <b>Grå sten</b> = der sker ingenting.' },
       'De fem udfordringer': { title: 'Udfordringerne',
-        text: 'Der er 13 forskellige: fx <b>Hvem af os?</b>, <b>Løgnedetektoren</b>, <b>Mime</b>, <b>Tegn i stormen</b>, <b>Ryg mod ryg</b>, <b>Nynne-bunkeren</b>, <b>Kildefeltet</b>, <b>Grinchens nat</b> og <b>Lynrunden</b>. Før hver udfordring forklarer skærmen, hvad der skal ske. Klaret = <b>+2 smil</b>.' },
+        text: 'Der er 17 forskellige, og over halvdelen handler om <b>jer selv</b>: fx <b>Hvem af os?</b>, <b>Hvad svarede de?</b>, <b>Hvem sagde hvad?</b> og <b>Rummet peger</b>. Resten er mime, tegning, sange og andet, I kan blive uvenner over. Før hver udfordring forklarer skærmen, hvad der skal ske. Klaret = <b>+2 smil</b>, eller +1 pr. rigtigt gæt.' },
     },
-    tutorialAdd: { after: 'Papir, sko og lyn-spørgsmål', step: { title: 'Sortbørsen og superkræfter', sprites: ['gollum', 'felt_shop', '@figurer'],
-      text: 'I <b>Sortbørsen</b> køber I power-ups til jer selv og <b>ulemper</b> til de andre – fx Sneboldfrys. Et skjold beskytter. Hver af jer har også en <b>superkraft</b>, der kan bruges én gang pr. akt. Og pas på: cirka hver tredje runde sker der en <b>begivenhed</b>.' } },
+    tutorialAdd: { after: 'Papir, sko og lyn-spørgsmål', step: { title: 'Sortbørsen og jeres kort', sprites: ['gollum', '@figurer'],
+      text: '<b>✖️2 Doubler</b>: dobbelt smil for næste udfordring. <b>⏭️ Skip</b>: træk en ny udfordring. <b>🛡️ Skjold</b>: beskytter jer, næste gang I ville miste smil. Hver spiller vælger ét kort fra start. Ved hver ny runde åbner <b>Sortbørsen</b>, hvor hvert hold må købe <b>én ting</b> – også et <b>tyveri</b> fra de andre.' } },
 
     text: {
-      butikHilsen: ['Nå. Kunder. Gløgg-Gollum HADER kunder. Hvad skal {hold} have, min skat?', 'Kom ind, kom ind. Rør ikke ved gløggen. Den er MIN.', 'Mine priser er faste. Min moral er pyntet med glimmer.'],
+      butikHilsen: ['Nå. Kunder. Gløgg-Gollum HADER kunder. Hvem vil have hvad, min skat?', 'Kom ind, kom ind. Rør ikke ved gløggen. Den er MIN.', 'Mine priser er faste. Min moral er pyntet med glimmer.'],
       butikTitel: 'Gløgg-Gollums Sortbørs',
-      butikBanner: 'GLØGG-GOLLUMS SORTBØRS',
-      felt_shop: 'Sortbørsen',
       dobbeltMaerke: '×2 {boss} er vågen – alle smil tæller dobbelt!',
     },
   });

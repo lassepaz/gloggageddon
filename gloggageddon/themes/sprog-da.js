@@ -24,7 +24,7 @@ GG.lang = {
     forsideHint: 'Send linket til "Udfyld dine fakta" til gæsterne. De sender en kode tilbage på SMS. Du indsætter koderne i spillet. Simpelt. Næsten.',
 
     /* --- Telefonsiden --- */
-    tlfIntro: '{boss} keder sig. Hjælp os med at underholde ham: svar på nogle spørgsmål om dig selv (og lidt om de andre). Det tager ca. 5 minutter. Dine svar bliver til en hemmelig kode.',
+    tlfIntro: '{boss} keder sig. Hjælp os med at underholde ham: svar på nogle spørgsmål om dig selv (og lidt om de andre). Det tager ca. 6 minutter. Dine svar bliver til en hemmelig kode.',
     tlfIntro2: 'Svarene gemmes på din telefon, så du kan lukke siden og fortsætte senere.',
     tlfStart: 'Lad os komme i gang',
     tlfFortsaet: 'Fortsæt hvor du slap',
@@ -104,7 +104,7 @@ GG.lang = {
     fuldSkaermKnap: 'Fuld skærm',
     turNu: 'Tur: {hold}',
     turNaeste: 'Næste: {hold}',
-    hudRunde: 'Runde {n}/{total} · Akt {akt}',
+    hudRunde: 'Runde {n} · Akt {akt} af {akter}',
     smilTavle: 'Smil-tavlen',
     smilFod: 'Valuta: {smil} · stjålne rosiner: {rosiner}',
     kedsomhed: 'KEDSOMHED',
@@ -112,7 +112,7 @@ GG.lang = {
 
     /* --- Banner / runder --- */
     aktBanner: '{n}. AKT',
-    rundeBanner: 'RUNDE {n} AF {total}',
+    rundeBanner: 'RUNDE {n}',
     rundeBanner2: '{akt}. AKT: {navn}',
 
     /* --- Tur --- */
@@ -132,7 +132,6 @@ GG.lang = {
     plusSmil: '+{n} smil',
     nulSmil: '+0 smil (men masser af karakteropbygning)',
     maalTitel: 'I nåede tronen!',
-    maalTilbage: 'Som belønning bliver I sparket tilbage til start. Sådan er reglerne. Ingen har læst dem.',
     tomtFeltTitel: 'Der sker … ingenting',
 
     /* --- Felter --- */
@@ -142,7 +141,6 @@ GG.lang = {
     felt_plain: 'Tomt felt',
     felt_start: 'Start',
     felt_goal: 'Tronen',
-    felt_shop: 'Butik (etape 2)',
     felt_event: 'Begivenhed (etape 2)',
 
     /* --- Udfordringer --- */
@@ -266,12 +264,11 @@ GG.lang = {
     duelUafgjortTitel: 'UAFGJORT – BEGGE MISTER 1',
     duelVinder: '{hold} VINDER!',
     duelBetaler: '{taber} betaler {n} smil. Av.',
-    duelSkjold: '{taber} havde et skjold. Hvor kedeligt.',
+    duelSkjold: '{taber} havde et skjold og mister intet. {boss} betaler {hold} {n} smil i stedet. Surt.',
     duelFattig: '{taber} har ingen smil at betale med. Man kan ikke klippe en skaldet. {boss} betaler {hold} {n} smil af lommepengene i stedet – og griner af {taber}.',
 
     /* --- Lyn-spørgsmål og småtekster --- */
     lynTitel: '⚡ LYN-SPØRGSMÅL ⚡',
-    lynTil: '{fortaeller} afbryder spillet med et spørgsmål til <b>{navn}</b>!',
     lynRegel: 'Kun {navn} må svare – og kun én gang. Rigtigt svar = +1 smil til {hold}.',
     lynRigtigt: 'Rigtigt',
     lynForkert: 'Forkert',
@@ -324,6 +321,14 @@ GG.lang = {
         { id: 'apoMed', label: 'Hvad tager du med?', ph: 'Fx Min airfryer' },
         { id: 'apoDoed', label: 'Hvordan dør du først?', ph: 'Fx Jeg går tilbage efter opladeren' }],
       guide: 'Vær ærlig. Ingen overlever på en powerbank alene.', example: 'Jeg tager en pose chips med. Jeg dør af at dele dem.' },
+    { id: 'droem', section: 'roast', title: 'Penge og drømme', fields: [
+        { id: 'million', label: 'Hvad ville du bruge en million på?', ph: 'Fx Et hus kun til mine sko' },
+        { id: 'barndom', label: 'Hvad ville du være, da du var barn?', ph: 'Fx Delfintræner' }],
+      guide: 'De andre skal gætte dine svar i spillet. Så vær konkret – "rejser" har alle skrevet.', example: 'Million: en privat isbil. Barn: skraldemand, fordi man må hænge bag på bilen.' },
+    { id: 'hverdag', section: 'roast', title: 'Irritation og elevatorer', fields: [
+        { id: 'irriterer', label: 'Hvad irriterer dig mest i hverdagen?', ph: 'Fx Folk, der smasker' },
+        { id: 'elevator', label: 'Hvilken kendt person vil du helst sidde fast i en elevator med?', ph: 'Fx Lars Hjortshøj' }],
+      guide: 'De andre skal gætte det her. Naboen til bordet er ikke en kendt person. Endnu.', example: 'Irritation: når nogen sætter en tom karton tilbage. Elevator: Dolly Parton.' },
     { id: 'fav', section: 'fav', title: 'Dine favoritter', fields: [
         { id: 'sang', label: 'Yndlingssang i højtiden', ph: 'Fx Dancing Queen' },
         { id: 'film', label: 'Yndlingsfilm', ph: 'Fx Titanic' },
@@ -343,7 +348,7 @@ GG.lang = {
       guide: 'Noget, som de andre burde kunne genkende som DIG. Det gemmes til finalen.', example: 'Jeg nynner altid, når jeg laver kaffe.' },
   ],
 
-  /* Tekster til spørgsmål 12 i roasts */
+  /* Tekster til spørgsmålet «Hvem i selskabet …» i roasts */
   udsagn: {
     hvemSent: 'kommer altid for sent',
     hvemOverlever: 'overlever længst i en apokalypse',
@@ -449,36 +454,42 @@ GG.lang = {
       hemmelig: 'Jeg har været statist i en reklame for tandpasta', pinlig: 'Jeg sagde "i lige måde" da tjeneren sagde god appetit', sigertit: '"Det er jo det"', dumkoeb: 'et ab-bælte der giver stød',
       god: 'at fløjte med to fingre', daarlig: 'at huske hvor jeg har parkeret', loegn: 'Jeg har engang mødt Mads Mikkelsen i Netto', tal: '37', talom: 'ubrugte stearinlys i mit skab',
       job: 'Jeg sender mails om andre mails', vane: 'Jeg siger "fem minutter" og mener halvanden time', apoMed: 'min airfryer', apoDoed: 'Jeg går tilbage efter opladeren',
+      million: 'en garage til min garage', barndom: 'astronaut', irriterer: 'folk der parkerer skævt', elevator: 'Anders Matthesen',
       sang: 'Hallelujah', film: 'Top Gun', ret: 'Lasagne', hvemSent: 'Bo', hvemOverlever: 'Fatima', hvemHemmelig: 'Signe', hvemTelefon: 'Rasmus',
       historieNavn: 'Bo', historie: 'Han bestilte "en af hver" på et tapas-sted med 40 retter', unik: 'Jeg nynner altid når jeg laver kaffe' } },
     { navn: 'Mette', linje: 'Organiserer sit krydderiskab alfabetisk. Og efter følelser.', f: {
       hemmelig: 'Jeg vandt en konkurrence i at spise sur kål', pinlig: 'Jeg vinkede til en der vinkede til en anden', sigertit: '"Nu skal du høre"', dumkoeb: 'en fodbadsmaskine der aldrig har set en fod',
       god: 'parallelparkering', daarlig: 'at tabe i Ludo', loegn: 'Jeg har en grad i balletdans fra en aftenskole i Hjørring', tal: '14', talom: 'gange jeg har set Mamma Mia',
       job: 'Jeg tæller penge der ikke er mine', vane: 'Jeg lader tom mælk stå i køleskabet', apoMed: 'en pose chips', apoDoed: 'Jeg dør af at dele chipsene',
+      million: 'et sommerhus med eget krydderirum', barndom: 'dyrlæge for enhjørninger', irriterer: 'når nogen siger "vi tales ved"', elevator: 'Dolly Parton',
       sang: 'Dancing Queen', film: 'Mamma Mia', ret: 'Pizza', hvemSent: 'Kasper', hvemOverlever: 'Mette', hvemHemmelig: 'Kasper', hvemTelefon: 'Rasmus',
       historieNavn: 'Rasmus', historie: 'Han låste sig ude i badekåbe på en campingplads', unik: 'Min farfars kasket som jeg altid har på til fodbold' } },
     { navn: 'Bo', linje: 'Har en grill til hver årstid og en undskyldning til hver af dem.', f: {
       hemmelig: 'Jeg kan alle replikker fra Olsen-banden går i krig', pinlig: 'Jeg faldt i søen til min egen polterabend', sigertit: '"Helt ærligt"', dumkoeb: 'en elektrisk æggeskræller',
       god: 'at strikke', daarlig: 'at synge rent', loegn: 'Jeg har været med i et realityprogram i Sverige', tal: '3', talom: 'gange jeg har brækket den samme lilletå',
       job: 'Jeg bygger huse til biler (garager)', vane: 'Jeg spiser andres pomfritter', apoMed: 'en kasse øl', apoDoed: 'Jeg prøver at klappe en zombie',
+      million: 'en grill på størrelse med en bil', barndom: 'brandmand', irriterer: 'tomme toiletruller', elevator: 'Mads Mikkelsen',
       sang: 'Sweet Caroline', film: 'Rocky', ret: 'Frikadeller', hvemSent: 'Kasper', hvemOverlever: 'Bo', hvemHemmelig: 'Mette', hvemTelefon: 'Signe',
       historieNavn: 'Kasper', historie: 'Han kørte 40 km den forkerte vej, fordi GPS\'en "lød usikker"', unik: 'Min grønne termokop med et hak i' } },
     { navn: 'Signe', linje: 'Har en Excel-ark over sine Excel-ark.', f: {
       hemmelig: 'Jeg har en tatovering af en and', pinlig: 'Jeg kaldte min chef "mor"', sigertit: '"Altså…"', dumkoeb: 'en karaokemaskine til bilen',
       god: 'at spille bordtennis', daarlig: 'at lave ris', loegn: 'Jeg har boet et halvt år på en båd i Grækenland', tal: '212', talom: 'ulæste beskeder på min telefon',
       job: 'Jeg laver tegninger som andre ændrer', vane: 'Jeg åbner 40 faner og lukker ingen', apoMed: 'min sovemaske', apoDoed: 'Jeg sover gennem hele apokalypsen',
+      million: 'at sove i et år', barndom: 'popstjerne', irriterer: 'vækkeure', elevator: 'Taylor Swift',
       sang: 'Africa', film: 'Harry Potter', ret: 'Sushi', hvemSent: 'Bo', hvemOverlever: 'Fatima', hvemHemmelig: 'Signe', hvemTelefon: 'Signe',
       historieNavn: 'Fatima', historie: 'Hun vandt en quiz ved at gætte "Belgien" på alle spørgsmål', unik: 'Min hæse latter' } },
     { navn: 'Rasmus', linje: 'Mener selv han er "ret god til at lave mad". Ret.', f: {
       hemmelig: 'Jeg er bange for ænder', pinlig: 'Jeg sang højt i bussen med hørebøfferne slukket', sigertit: '"Det er fair"', dumkoeb: 'et rullebræt til katten',
       god: 'at vende pandekager i luften', daarlig: 'at finde ting i køleskabet', loegn: 'Jeg har engang løbet et halvmaraton i træsko', tal: '9', talom: 'antal planter jeg har slået ihjel i år',
       job: 'Jeg trykker på knapper så computere ikke bliver sure', vane: 'Jeg glemmer at svare på beskeder i tre uger', apoMed: 'min telefon (uden strøm)', apoDoed: 'Jeg stopper for at tage en selfie',
+      million: 'verdens største tv', barndom: 'fodboldspiller i Barcelona', irriterer: 'langsomt wifi', elevator: 'Gordon Ramsay',
       sang: 'Livin\' on a Prayer', film: 'Star Wars', ret: 'Burger', hvemSent: 'Rasmus', hvemOverlever: 'Bo', hvemHemmelig: 'Kasper', hvemTelefon: 'Rasmus',
       historieNavn: 'Signe', historie: 'Hun lavede en PowerPoint for at få lov at få en hund', unik: 'Mit dårlige ordspil om fisk' } },
     { navn: 'Fatima', linje: 'Kan vinde et brætspil ved at kigge strengt på det.', f: {
       hemmelig: 'Jeg kan tale baglæns', pinlig: 'Jeg gik ind i en glasdør på et hotel – to gange', sigertit: '"Seriøst?"', dumkoeb: 'en hat formet som en hummer',
       god: 'at vinde Matador', daarlig: 'at tabe med stil', loegn: 'Jeg har sunget kor for kongehuset', tal: '4', talom: 'gange jeg har været i Legoland som voksen',
       job: 'Jeg passer på at folk ikke snyder i deres papirer', vane: 'Jeg snakker med tv\'et', apoMed: 'en kniv og en plan', apoDoed: 'Jeg overlever. Alle andre dør af irritation over mig',
+      million: 'min egen ø med adgangskontrol', barndom: 'dommer', irriterer: 'folk der snyder i køen', elevator: 'Sherlock Holmes',
       sang: 'Happy New Year', film: 'Jurassic Park', ret: 'Tacos', hvemSent: 'Kasper', hvemOverlever: 'Fatima', hvemHemmelig: 'Bo', hvemTelefon: 'Signe',
       historieNavn: 'Mette', historie: 'Hun forsøgte at betale bussen med et bibliotekskort', unik: 'Mine sølvøreringe formet som små gafler' } },
   ],
