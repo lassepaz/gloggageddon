@@ -1,4 +1,4 @@
-# GLØGGAGEDDON – Kampen om Nissens smil (etape 3)
+# GLØGGAGEDDON – Kampen om Nissens smil (etape 4)
 
 Et dansk festspil til tv. Gæsterne udfylder fakta om sig selv på mobilen og får en kode. Spillederen indsætter koderne i spillet på en computer, der er koblet til tv'et. Spillet kan skifte mellem **jul** (GLØGGAGEDDON) og **nytår** (CHAMPAGEDDON).
 
@@ -88,8 +88,8 @@ Linkene, du skal bruge:
 
 ## 3. Før festen
 
-- Send linket til telefonsiden på SMS i god tid. Hver gæst udfylder spørgsmålene (ca. 5 minutter) og trykker **Del koden** eller **Kopiér** – og sender koden tilbage til dig.
-- Bed gæsterne svare på spørgsmål 14 («det der er helt dit eget»). Det bruges i finalen.
+- Send linket til telefonsiden på SMS i god tid. Hver gæst udfylder spørgsmålene (ca. 6 minutter) og trykker **Del koden** eller **Kopiér** – og sender koden tilbage til dig.
+- Bed gæsterne svare på spørgsmål 16 («det der er helt dit eget»). Det bruges i finalen.
 
 ## 4. Spil!
 
@@ -104,12 +104,22 @@ Linkene, du skal bruge:
 
 ---
 
+## Nyt i etape 4 (efter den første spilaften)
+
+- **Målet kan nås.** Kortet er 19 felter langt, og akten slutter, når første hold er i mål, og runden er spillet færdig. Først i mål = +5 smil, andre hold i samme runde = +3. Fuldt spil har 2 akter, hurtigt spil har 1. Der er et loft på 8 runder pr. akt.
+- **Gæt på hinanden:** fire nye udfordringer (Hvad svarede de? · Hvem sagde hvad? · Rummet peger · Over eller under), duel-kategorien «Os selv», lyn-spørgsmål om gæsterne og fire nye spørgsmål på telefonsiden. Gamle koder virker stadig.
+- **Lyn-spørgsmål:** et vindue viser, hvem der skal svare. Uret starter først, når spillederen trykker GO.
+- **Tre kort i stedet for superkræfter og ni varer:** Doubler (dobbelt smil), Skip (ny udfordring) og Skjold. Hver spiller vælger et startkort. Butikken åbner ved hver rundestart, og hvert hold må købe én ting – et af kortene eller et tyveri.
+- **Sværere dueller:** ca. 100 nye spørgsmål. De letteste bruges kun i lyn-spørgsmål og Lynrunden.
+- **Tydeligere brikker og roligere skærm:** store brikker med holdnavn, skilte ved START og MÅL og «felter til mål» på smil-tavlen. Zombier, kane og blinkende pynt er slået fra (`GG.calm` i `state.js`).
+- Et spil, der er gemt i en ældre version, kan ikke fortsættes.
+
 ## Nyt i etape 3
 
-- **Finalen – Nissens gåde / Midnatsbaronens gåde.** Efter sidste akt (i hurtigt spil efter akt 1). Svaret er én af spillerne (ud fra deres egne svar, «Hvem i selskabet»-stemmer og historier) eller et ord fra temaets 30+ reserve-gåder. Hints efter placering (3/2/1 + Hint-kuponer), et nyt hint hvert 45. sekund, mens de andre vender ryggen til. Buzzer på tast 1–6. Forkert = **NEJ!** og 30 sekunders frys. Rigtigt = **Den Gyldne Sut** og +5 smil. Svaret vises aldrig i spillederpanelet.
+- **Finalen – Nissens gåde / Midnatsbaronens gåde.** Efter sidste akt (i hurtigt spil efter akt 1). Svaret er én af spillerne (ud fra deres egne svar, «Hvem i selskabet»-stemmer og historier) eller et ord fra temaets 30+ reserve-gåder. Hints efter placering (3/2/1), et nyt hint hvert 45. sekund, mens de andre vender ryggen til. Buzzer på tast 1–6. Forkert = **NEJ!** og 30 sekunders frys. Rigtigt = **Den Gyldne Sut** og +5 smil. Svaret vises aldrig i spillederpanelet.
 - **Aftenens højdepunkter:** 6–8 statistik-kort med roast (flest tabte smil, mest frosset, dyreste sabotage, mest roastet, hurtigste klaring, dårligste mimer …).
 - **Prisuddeling:** én pris til hver spiller – ingen pris to gange. Bagefter vinderholdet med Den Gyldne Sut og en slutrulle med alle figurer.
-- **Flere roasts:** hver fortæller har mindst 15 personlige replikker, der bruger jeres fakta, spillederens linje og det, der sker i spillet (fejl i træk, ulemper, frys, superkræfter). Ingen gentagelser i samme spil.
+- **Flere roasts:** hver fortæller har mindst 15 personlige replikker, der bruger jeres fakta, spillederens linje og det, der sker i spillet (fejl i træk, tyveri, frys, kort). Ingen gentagelser i samme spil.
 - **Nytår er skrevet om:** champagnereaktoren eksploderede ved nedtællingen, og tiden står stille kl. 23:59. Nissen er nu **Den Almægtige Midnatsbaron**. Nye figurer: Raket-Generalen, Champagne-Gollum, Professor Peer-Review med festhat, Krudt-Kurt og Kransekage-Kongen. Nye nytårsopgaver, sange, missioner og Kildefelt-udsagn.
 - **Lyd:** alle lyde laves i browseren (ingen lydfiler). «NEJ!» bliver sagt højt med dansk stemme, hvis browseren har en. Tænd/sluk og lydstyrke i spillederpanelet. Lyden starter efter første klik.
 - **Regelbogen** har nye kapitler (Finalen, Højdepunkter, Prisuddeling, Lyd) og er rettet, så den passer til det færdige spil.
@@ -138,11 +148,12 @@ spil/                   tv-spillet
   js/sfx.js             lydeffekter med Web Audio + «NEJ!» med talesyntese
   js/finale.js          finalen: gåden, hints, buzzer, frys, Den Gyldne Sut
   js/awards.js          højdepunkter, prisuddeling, vinder og slutrulle
-  js/shop.js            Sortbørsen, varer, ulemper, skjold, ikoner på smil-tavlen
-  js/quiz.js            multiple choice A–D + Kildehenvisning
-  js/powers.js          superkræfter
+  js/shop.js            Sortbørsen ved rundestart, varer, tyveri, skjold, ikoner på smil-tavlen
+  js/quiz.js            multiple choice A–D + spørgsmål om gæsterne
+  js/powers.js          startkort, Doubler og Skip
   js/events.js          begivenheder
   js/challenges2.js     de 8 udfordringer fra etape 2
+  js/challenges3.js     gæt på hinanden: 4 udfordringer fra etape 4
   js/game.js            akter → runder → ture, HUD
   js/scenes.js          opsætning, hold, figurer, intro
   js/board.js           tilfældigt kort med forgreninger + pixel-verden
@@ -160,8 +171,9 @@ themes/
   quiz-da.js            forkerte svarmuligheder (A–D)
   etape2-da.js          tekst og indhold til etape 2
   etape3-da.js          temaneutral tekst til finale, højdepunkter, priser, slutrulle og lyd
+  etape4-da.js          kort, lyn-vindue, gætte-udfordringer og sværere quizspørgsmål
   jul.js                ALT for jul: farver, SVG, pixel-sprites, miljøer, fortællere, roasts, kort …
-  jul-etape2.js         julens butik, superkræfter, begivenheder, regelbog-kapitler
+  jul-etape2.js         julens butik, begivenheder, regelbog-kapitler
   jul-etape3.js         julens gåder, rim, priser, højdepunkter, figur-replikker, slutrulle
   nytaar.js             ALT for nytår (samme nøgler)
   nytaar-etape2.js      nytårets butik osv.
