@@ -235,17 +235,7 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0 0 .3em; line-height: 1.
 .row-btns.cats .btn { font-size: 30px; padding: 14px 24px; }
 
 /* ---------- Lyn-spørgsmål på brættet ---------- */
-.lyn { position: absolute; right: 40px; bottom: 120px; display: flex; align-items: flex-end; gap: 18px; z-index: 25;
-  transform: translateX(130%); transition: transform .45s cubic-bezier(.3,1.4,.5,1); pointer-events: auto; }
-.lyn.in { transform: translateX(0); }
-.lyn-who { text-align: center; filter: drop-shadow(0 10px 12px rgba(0,0,0,.5)); }
-.lyn-name { font: 700 26px var(--font-display); color: #fff; text-shadow: 0 3px 0 var(--c-ink); }
-.lyn-panel { width: 820px; padding: 22px 30px; border: 5px solid var(--c-ink); border-radius: 22px; box-shadow: 0 16px 30px rgba(0,0,0,.5); text-align: center; }
 .lyn-title { font: 900 46px var(--font-pixel); color: var(--c-accent2); text-shadow: 3px 3px 0 var(--c-gold); }
-.lyn-intro { font-size: 28px; margin: 6px 0; }
-.lyn-q { font: 700 42px/1.2 var(--font-display); margin: 12px 0; }
-.lyn .timer { font-size: 80px; }
-.lyn .row-btns { margin-top: 12px; }
 .result-big.small { font-size: 46px; }
 /* =================== ETAPE 2 =================== */
 .btn.small { font-size: 22px; padding: .3em .7em; box-shadow: 0 4px 0 var(--c-ink); }
@@ -268,10 +258,7 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0 0 .3em; line-height: 1.
 .badge.dbl { background: var(--c-gold); }
 
 /* Superkraft-knapper */
-.pw-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin-top: 16px; }
-.pw-lbl { font: 700 20px var(--font-display); color: var(--c-ink-soft); text-transform: uppercase; letter-spacing: .05em; }
 .btn.pw { font-size: 20px; border-style: dashed; }
-.lyn .pw-row { margin-top: 8px; }
 .charmaker .powers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .charmaker .powers button { text-align: left; font: 15px/1.15 var(--font-body); background: rgba(255,255,255,.45); color: var(--c-ink); border: 3px solid var(--c-ink); border-radius: 12px; padding: 6px 10px; cursor: pointer; }
 .charmaker .powers button b { display: block; font: 700 19px var(--font-display); }
@@ -286,11 +273,6 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0 0 .3em; line-height: 1.
 .mc .opt.right { background: var(--c-good); color: #fff; animation: pulse .8s 2; }
 .mc .opt.wrong { background: var(--c-bad); color: #fff; }
 .mc .opt.dim { opacity: .45; }
-.mc .opt.gone { opacity: .12; text-decoration: line-through; pointer-events: none; }
-.lyn .mc { grid-template-columns: 1fr 1fr; gap: 8px; }
-.lyn .mc .opt { font-size: 24px; padding: 6px 10px; }
-.lyn .mc .opt b { width: 38px; height: 38px; font-size: 22px; }
-.btn.kilde { font-size: 20px; }
 
 /* Butikken */
 .shop { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
@@ -300,7 +282,6 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0 0 .3em; line-height: 1.
 .shop-side .hello { font: italic 24px/1.25 var(--font-body); margin-top: 10px; }
 .shop-main h2 { margin-top: 0; }
 .shop-label { font: 700 24px var(--font-display); text-transform: uppercase; letter-spacing: .05em; color: var(--c-ink-soft); margin: 12px 0 6px; text-align: center; }
-.shop-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .shop-item { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; column-gap: 10px; text-align: left; background: rgba(255,255,255,.55); color: var(--c-ink); border: 4px solid var(--c-ink); border-radius: 14px; padding: 8px 10px; cursor: pointer; box-shadow: 0 5px 0 var(--c-ink); }
 .shop-item:hover:not([disabled]) { transform: translateY(-2px); background: #fff; }
 .shop-item[disabled] { opacity: .38; cursor: not-allowed; }
@@ -311,7 +292,6 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0 0 .3em; line-height: 1.
 .shop-item.harm { border-color: var(--c-bad); box-shadow: 0 5px 0 var(--c-bad); }
 .shop-item.shield { border-color: var(--c-accent2); box-shadow: 0 5px 0 var(--c-accent2); }
 .shop .answer.small { font-size: 30px; }
-.inv-line { text-align: center; font-size: 24px; margin-top: 12px; }
 
 /* Kildefeltet */
 .with-presenter { display: grid; grid-template-columns: 200px 1fr; gap: 18px; align-items: center; }
@@ -457,3 +437,58 @@ label.btn.file { display: block; text-align: center; margin: 8px 0; font-size: 2
 /* Lydstyrke i spillederpanelet */
 .gm-vol { display: flex; align-items: center; gap: 10px; margin: 6px 0 10px; }
 .gm-vol input { flex: 1; accent-color: var(--c-accent); }
+
+/* ---------- Brikkernes navneskilte og skilte på kortet ---------- */
+#tags { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.tag { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font: 700 24px/1 var(--font-display); }
+.tag.pawn { background: var(--tc); color: #fff; text-shadow: 0 2px 3px #000, 0 0 3px #000, 0 0 3px #000; padding: 5px 12px; border: 3px solid #fff; border-radius: 12px; box-shadow: 0 0 0 3px var(--c-ink); }
+.tag.pawn.cur { font-size: 30px; padding: 7px 16px; z-index: 3; box-shadow: 0 0 0 4px var(--c-ink), 0 0 0 9px var(--c-gold); }
+.tag.pawn.cur::before { content: '▼ '; }
+.tag.sign { transform: translate(-50%, 0); font: 900 30px/1 var(--font-pixel); background: var(--c-ink); color: var(--c-paper); padding: 6px 14px; border-radius: 8px; }
+.tag.sign.goal { background: var(--c-gold); color: var(--c-ink); border: 4px solid var(--c-ink); }
+.tag.fork { transform: translate(-50%, -50%); font: 900 56px/1 var(--font-pixel); color: #fff; background: var(--c-accent); border: 5px solid #fff; border-radius: 50%; width: 88px; height: 88px; display: grid; place-items: center; box-shadow: 0 0 0 4px var(--c-ink); }
+.scoreboard .invrow { align-items: center; }
+.scoreboard .invrow .left { font: 700 21px var(--font-display); color: var(--c-ink-soft); margin-right: 6px; }
+.scoreboard .ico.on { background: var(--c-gold); }
+
+/* ---------- Butikken: én række pr. hold ---------- */
+.shop-legend { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 18px; }
+.shop-legend > div { border: 3px solid var(--c-ink); border-radius: 14px; padding: 10px 14px; background: rgba(255,255,255,.4); font: 22px/1.2 var(--font-body); }
+.shop-legend > div.harm { border-color: var(--c-bad); }
+.shop-legend b { display: block; font: 700 27px/1.1 var(--font-display); }
+.shop-legend .pr { display: block; font: 900 24px var(--font-pixel); color: var(--c-accent); margin: 3px 0; }
+.shop-row { display: grid; grid-template-columns: 1.25fr repeat(4, 1fr); gap: 10px; align-items: center; margin-bottom: 10px; padding: 8px 12px; border-radius: 16px; background: rgba(255,255,255,.35); }
+.shop-row .who { font-size: 26px; line-height: 1.15; }
+.shop-row .who .n { display: block; font: 700 22px var(--font-pixel); color: var(--c-accent); }
+.shop-row .bought { grid-column: 2 / 6; font: 700 30px var(--font-display); color: var(--c-good); text-align: center; }
+.shop-row .shop-item { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px; }
+.shop-row .shop-item .ik { font-size: 34px; }
+.shop-row .shop-item .nm { font-size: 22px; }
+.swatch { display: inline-block; width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--c-ink); vertical-align: -3px; margin-right: 8px; }
+
+/* ---------- Lyn: hvem skal svare? ---------- */
+.lyn-title { text-align: center; }
+.lyn-ready { display: flex; align-items: center; justify-content: center; gap: 50px; margin: 10px 0; }
+.lyn-navn { font: 900 130px/1 var(--font-display); color: var(--c-accent); }
+.lyn-navn.center { text-align: center; }
+.lyn-hold { font: 700 40px var(--font-display); margin-top: 14px; }
+.lyn-ready .sub { text-align: left; }
+.btn.go { font-size: 60px; padding: 18px 60px; }
+.timer.big { font-size: 240px; }
+
+/* ---------- Gæt på hinanden ---------- */
+.with-figure { display: flex; align-items: center; justify-content: center; gap: 34px; }
+.with-figure .fact-card { flex: 1; }
+.par-list { display: flex; flex-direction: column; gap: 10px; }
+.par-list .par { display: grid; grid-template-columns: 60px 1fr 330px; gap: 14px; align-items: center; border: 4px solid var(--c-ink); border-radius: 16px; background: rgba(255,255,255,.4); padding: 10px 18px; font: 700 34px/1.15 var(--font-display); }
+.par-list .par > b { font: 900 38px var(--font-pixel); color: var(--c-accent); }
+.par-list .par.now { background: var(--c-gold); }
+.par-list .par.right { background: var(--c-good); color: #fff; }
+.par-list .par.wrong { background: var(--c-bad); color: #fff; }
+.par-list .par .nv { text-align: right; }
+.names-row .btn { font-size: 34px; padding: 14px 28px; }
+.suspects span.pick { background: var(--c-gold); }
+
+/* ---------- Rolig skærm (GG.calm): intet vipper, ryster eller blinker – undtagen ure, terning og finalens fest ---------- */
+.calm .bob, .calm .bob2, .calm .wobble, .calm #stage.shaking, .calm #shake.shaking, .calm .boredom.mad img, .calm .lights i,
+.calm .duel-head .vs, .calm .gear, .calm .turn-away, .calm .fb-team.frozen, .calm .mc .opt.right { animation: none; }
