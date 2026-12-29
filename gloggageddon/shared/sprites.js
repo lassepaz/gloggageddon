@@ -33,7 +33,7 @@ window.GG = window.GG || {};
   /* Brikke på kortet: 16×20, $m = holdfarve */
   D.brik = {
     w: 16, h: 20,
-    ops: [['E', '$m', 8, 17, 6, 2], ['R', '$m', 5, 9, 6, 8], ['C', '$m', 8, 6, 4], ['P', '#ffffff', 6, 4, 7, 4, 6, 5], ['R', 'k', 5, 14, 6, 1]],
+    ops: [['T', '$m', 8, 6, 2, 17, 14, 17], ['R', '$m', 2, 16, 12, 3], ['C', '$m', 8, 6, 4], ['P', 'k', 6, 6, 9, 6, 6, 5, 9, 5], ['R', '#ffffff', 5, 14, 6, 1], ['R', 'k', 2, 18, 12, 1]],
   };
   /* Terningøje-standard */
   D.terningoeje = { w: 6, h: 6, outline: false, ops: [['C', 'k', 3, 3, 2]] };
