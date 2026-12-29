@@ -142,7 +142,7 @@ window.GG = window.GG || {};
     return r ? { kind: 'event', html: r.html } : null;
   };
 
-  /* "Hvem i selskabet…"-stemmer (spm. 12) */
+  /* "Hvem i selskabet…"-stemmer (spm. 14) */
   roast.votes = function () {
     const tally = {};
     const players = GG.state.players;

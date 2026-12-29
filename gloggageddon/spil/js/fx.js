@@ -7,6 +7,7 @@ window.GG = window.GG || {};
   const W = 480, H = 270;
   const fx = (GG.fx = { ctx: null, parts: [], emitters: [], flyer: null, nextFlyer: 12, rockets: [], time: 0 });
   const R = Math.random;
+  const PARTY = ['hoejdepunkter', 'priser']; // finalens fest beholder al konfettien
 
   fx.init = function (canvas) {
     canvas.width = W; canvas.height = H;
@@ -20,7 +21,7 @@ window.GG = window.GG || {};
     fx.rockets = [];
     fx.emitters = (GG.data('particles') || []).map((e) => Object.assign({ acc: 0 }, e));
     fx.emitters.forEach((e) => {
-      const n = e.type === 'fireworks' ? 0 : e.count || 50;
+      const n = e.type === 'fireworks' ? 0 : Math.round((e.count || 50) * (GG.calm ? 0.25 : 1));
       for (let i = 0; i < n; i++) fx.parts.push(spawn(e, true));
     });
     fx.flyer = null;
@@ -28,6 +29,11 @@ window.GG = window.GG || {};
   };
 
   function spawn(e, anywhere) {
+    const p = make(e, anywhere);
+    if (p && GG.calm) { p.vy *= 0.5; if (p.vx) p.vx *= 0.5; }
+    return p;
+  }
+  function make(e, anywhere) {
     const c = e.colors[(R() * e.colors.length) | 0];
     switch (e.type) {
       case 'snow': {
@@ -46,7 +52,9 @@ window.GG = window.GG || {};
 
   fx.burst = function (x, y, colors, n) {
     colors = colors || GG.data('burstColors') || ['#fff'];
-    for (let i = 0; i < (n || 40); i++) {
+    n = n || 40;
+    if (GG.calm && !PARTY.includes(GG.state.scene)) n = Math.ceil(n / 3);
+    for (let i = 0; i < n; i++) {
       const a = R() * Math.PI * 2, sp = 20 + R() * 70;
       fx.parts.push({ k: 'burst', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 20, life: 1 + R() * 1.2, c: colors[(R() * colors.length) | 0] });
     }
@@ -68,7 +76,7 @@ window.GG = window.GG || {};
     fx.time += dt;
     fx.emitters.forEach((e) => {
       if (e.type === 'fireworks') {
-        e.acc += dt * (e.rate || 0.5);
+        e.acc += dt * (e.rate || 0.5) * (GG.calm && !PARTY.includes(GG.state.scene) ? 0.25 : 1);
         if (e.acc >= 1) {
           e.acc = 0;
           fx.rockets.push({ x: 20 + R() * (W - 40), y: H, vy: -(110 + R() * 60), tgt: 30 + R() * 110, c: e.colors[(R() * e.colors.length) | 0], e });
@@ -119,7 +127,7 @@ window.GG = window.GG || {};
 
     // flyveren (kane / raket …) kommer forbi en gang imellem
     if (!fx.flyer) {
-      fx.nextFlyer -= dt;
+      if (!GG.calm) fx.nextFlyer -= dt;
       if (fx.nextFlyer <= 0) launchFlyer();
     } else {
       const fl = fx.flyer;
@@ -147,8 +155,8 @@ window.GG = window.GG || {};
       c.fillStyle = p.c;
       switch (p.k) {
         case 'snow': c.fillRect(p.x | 0, p.y | 0, p.s, p.s); break;
-        case 'spark': c.globalAlpha = Math.max(0, Math.min(1, p.life)) * (0.5 + 0.5 * Math.sin(fx.time * 10 + p.ph)); c.fillRect(p.x | 0, p.y | 0, 1, 1); c.globalAlpha = 1; break;
-        case 'conf': { const flip = Math.sin(fx.time * 6 + p.ph) > 0; c.fillRect(p.x | 0, p.y | 0, flip ? 2 : 1, flip ? 1 : 2); break; }
+        case 'spark': c.globalAlpha = Math.max(0, Math.min(1, p.life)) * (GG.calm ? 0.7 : 0.5 + 0.5 * Math.sin(fx.time * 10 + p.ph)); c.fillRect(p.x | 0, p.y | 0, 1, 1); c.globalAlpha = 1; break;
+        case 'conf': { const flip = Math.sin(fx.time * (GG.calm ? 1.5 : 6) + p.ph) > 0; c.fillRect(p.x | 0, p.y | 0, flip ? 2 : 1, flip ? 1 : 2); break; }
         case 'bub': {
           const x = p.x | 0, y = p.y | 0;
           if (p.r === 1) { c.fillRect(x, y - 1, 1, 1); c.fillRect(x - 1, y, 1, 1); c.fillRect(x + 1, y, 1, 1); c.fillRect(x, y + 1, 1, 1); }

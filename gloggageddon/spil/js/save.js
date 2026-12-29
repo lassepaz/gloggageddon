@@ -22,7 +22,7 @@ window.GG = window.GG || {};
     if (now) { clearTimeout(save.timer); write(); return; }
     if (!save.timer) save.timer = setTimeout(write, 250);
   };
-  /* next: hvad spillet skal gøre, når det genoptages herfra: 'turn' | 'round' | 'actShop' | 'act' | 'slut' */
+  /* next: hvad spillet skal gøre, når det genoptages herfra: 'turn' | 'round' | 'actEnd' | 'act' | 'slut' */
   GG.checkpoint = function (next) {
     save.cp = { next, state: U.clone(GG.state) };
     GG.save(true);
@@ -30,7 +30,7 @@ window.GG = window.GG || {};
   GG.readSave = function () {
     try {
       const o = JSON.parse(localStorage.getItem(KEY));
-      return o && o.live && Array.isArray(o.live.players) ? o : null;
+      return o && GG.canUseSave(o.v) && o.live && Array.isArray(o.live.players) ? o : null;
     } catch (e) { return null; }
   };
   GG.clearSave = function () {
@@ -46,7 +46,7 @@ window.GG = window.GG || {};
   GG.importSave = function (text) {
     try {
       const o = JSON.parse(text);
-      if (!o || o.app !== 'gloggageddon' || !o.live || !Array.isArray(o.live.players)) return false;
+      if (!o || o.app !== 'gloggageddon' || !GG.canUseSave(o.v) || !o.live || !Array.isArray(o.live.players)) return false;
       localStorage.setItem(KEY, JSON.stringify(o));
       return true;
     } catch (e) { return false; }
@@ -63,13 +63,13 @@ window.GG = window.GG || {};
   };
   /* Hvilken runde/akt genoptages der fra (til teksten) */
   GG.resumeInfo = function (o) {
-    if (END_SCENES.includes(o.live.scene)) return { game: true, n: o.live.round, akt: o.live.act, end: o.live.scene };
+    if (END_SCENES.includes(o.live.scene)) return { game: true, n: o.live.roundInAct, akt: o.live.act, end: o.live.scene };
     if (o.live.scene !== 'spil') return { game: false };
     const st = o.cp ? o.cp.state : o.live;
     const next = o.cp ? o.cp.next : 'act';
-    let n = st.round, akt = st.act;
-    if (next === 'round' || next === 'act' || next === 'actShop') n = st.round + (next === 'actShop' ? 0 : 1);
-    if (next === 'act') akt = st.act + 1;
+    let n = st.roundInAct, akt = st.act;
+    if (next === 'round') n++;
+    if (next === 'act') { n = 1; akt++; }
     return { game: true, n: Math.max(1, n), akt: Math.max(1, akt) };
   };
 

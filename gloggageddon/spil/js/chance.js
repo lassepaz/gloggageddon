@@ -19,10 +19,10 @@ window.GG = window.GG || {};
       if (got) GG.addScore(t, 1);
       return got ? GG.t('effStjael', { leder: lead.name }) : GG.t('effStjaelSkjold', { leder: lead.name });
     },
-    skjold: (t) => { t.flags.shield = true; return GG.t('effSkjold'); },
+    skjold: (t) => { GG.items.give(t, 'skjold'); return GG.t('effSkjold'); },
     byt: async (t) => {
       const me = GG.world.nodeById(t.pos);
-      const ahead = GG.state.teams.filter((x) => x !== t && GG.world.nodeById(x.pos).order > me.order).sort((a, b) => GG.world.nodeById(a.pos).order - GG.world.nodeById(b.pos).order)[0];
+      const ahead = GG.state.teams.filter((x) => x !== t && !GG.inGoal(x) && GG.world.nodeById(x.pos).order > me.order).sort((a, b) => GG.world.nodeById(a.pos).order - GG.world.nodeById(b.pos).order)[0];
       if (!ahead) return GG.t('effBytIngen');
       const p = t.pos; t.pos = ahead.pos; ahead.pos = p;
       await Promise.all([GG.world.moveTeamTo(t, t.pos, 0.8), GG.world.moveTeamTo(ahead, ahead.pos, 0.8)]);

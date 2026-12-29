@@ -75,8 +75,7 @@ window.GG = window.GG || {};
       const tegner = ps[0];
       const guides = ps.slice(1);
       const v = { tegner: tegner.name, guide: names(guides) };
-      const venstre = ch.useVenstre(team);
-      GG.scroll.open(`${header('blind', team)}<div class="fact-card prep">${GG.t('blindInstruks', v)}</div>${venstre}
+      GG.scroll.open(`${header('blind', team)}<div class="fact-card prep">${GG.t('blindInstruks', v)}</div>
         <div class="row-btns"><button class="btn gold" data-choice="go" data-space>${GG.t('blindKlar', v)} <span class="key">␣</span></button></div>`, { size: 'wide' });
       await GG.waitChoice();
       GG.scroll.set(`${header('blind', team)}<div class="sub">${GG.t('blindKun', v)}</div><div class="fact-card">${U.esc(m)}</div><div class="timer">5</div>`);
@@ -132,7 +131,7 @@ window.GG = window.GG || {};
       const n = GG.world.nodeById(id);
       if (!n || !n.next.length) break;
       const nid = U.pick(n.next);
-      if (nid === s.board.goal) break;
+      if (nid === s.board.goal) break; // aldrig i mål
       id = nid;
     }
     return id === team.pos ? null : id;
@@ -240,11 +239,9 @@ window.GG = window.GG || {};
         const p = GG.quiz.prep(q);
         const box = c.querySelector('.lr-q');
         box.innerHTML = `<div class="sub">${GG.t('lrNr', { i: i + 1, r: right })}</div><div class="fact-card prep">${U.esc(q.q)}</div>${GG.quiz.html(p, true)}
-          <div class="row-btns">${GG.quiz.kildeButtons([team])}<button class="btn ghost small" data-choice="spring">${GG.t('lrSpring')}</button></div>`;
-        GG.quiz.setActive(box, p);
+          <div class="row-btns"><button class="btn ghost small" data-choice="spring">${GG.t('lrSpring')}</button></div>`;
         const w = GG.waitChoice();
         const r = await Promise.race([w, clock.done.then(() => 'tid')]);
-        GG.quiz.setActive(null);
         if (r === 'tid') { w.cancel(); break; }
         if (r === 'spring') continue;
         answered++;

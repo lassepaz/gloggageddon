@@ -1,7 +1,7 @@
 /* Tilfældige begivenheder ved rundestart (fra runde 2). Ca. hver 3. runde – jo længere siden sidst,
    jo større chance. Navne, tekster og vægte står i temaet (events). Effekterne er faste id'er:
    storm (alle 2 felter tilbage) · regn (+1 til alle) · stormloeb (holdene bytter plads) ·
-   vaagner (dobbelte smil denne runde) · stroemsvigt (butikken lukket resten af akten) · gaveskred (gratis power-up) */
+   vaagner (dobbelte smil denne runde) · stroemsvigt (butikken lukket i denne runde) · gaveskred (gratis power-up) */
 window.GG = window.GG || {};
 (function (GG) {
   'use strict';
@@ -16,7 +16,7 @@ window.GG = window.GG || {};
 
   ev.EFFECTS = {
     storm: async () => {
-      S().teams.forEach((t) => {
+      S().teams.filter((t) => !GG.inGoal(t)).forEach((t) => {
         for (let i = 0; i < 2; i++) { const n = GG.world.nodeById(t.pos); if (n && n.prev.length) t.pos = n.prev[0]; }
         t.lastFork = null;
       });
@@ -25,7 +25,7 @@ window.GG = window.GG || {};
     },
     regn: () => { S().teams.forEach((t) => GG.addScore(t, 1)); return GG.t('evRegn'); },
     stormloeb: async () => {
-      const ts = S().teams;
+      const ts = S().teams.filter((t) => !GG.inGoal(t));
       if (ts.length < 2) return GG.t('evStormloeb');
       const pos = ts.map((t) => t.pos);
       ts.forEach((t, i) => { t.pos = pos[(i + 1) % ts.length]; t.lastFork = null; });
@@ -33,7 +33,7 @@ window.GG = window.GG || {};
       return GG.t('evStormloeb');
     },
     vaagner: () => { S().ev.double = S().round; GG.hud.update(); return GG.t('evVaagner'); },
-    stroemsvigt: () => { S().ev.shopClosedAct = S().act; GG.hud.update(); return GG.t('evStroem'); },
+    stroemsvigt: () => { S().ev.shopClosedRound = S().round; GG.hud.update(); return GG.t('evStroem'); },
     gaveskred: () => {
       const t = U.pick(S().teams);
       const it = GG.items.giveRandomPower(t);

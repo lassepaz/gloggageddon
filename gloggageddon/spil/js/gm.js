@@ -19,8 +19,8 @@ window.GG = window.GG || {};
     setTimeout(() => (grouping = false), 0);
     undo.stack.push({
       labels: label ? [label] : [],
-      teams: s.teams.map((t) => U.clone({ id: t.id, score: t.score, pos: t.pos, lastFork: t.lastFork, inv: t.inv, fx: t.fx, flags: t.flags, lastLoss: t.lastLoss, duelsLeft: t.duelsLeft })),
-      traps: U.clone(s.traps), ev: U.clone(s.ev), stats: U.clone(s.stats),
+      teams: s.teams.map((t) => U.clone({ id: t.id, score: t.score, pos: t.pos, lastFork: t.lastFork, inv: t.inv, flags: t.flags, duelsLeft: t.duelsLeft })),
+      finishers: s.finishers.slice(), traps: U.clone(s.traps), ev: U.clone(s.ev), stats: U.clone(s.stats),
     });
     if (undo.stack.length > 30) undo.stack.shift();
   };
@@ -33,9 +33,10 @@ window.GG = window.GG || {};
     snap.teams.forEach((st) => {
       const t = GG.teamById(st.id);
       if (!t) return;
-      t.score = st.score; t.pos = st.pos; t.lastFork = st.lastFork; t.lastLoss = st.lastLoss; t.duelsLeft = st.duelsLeft;
-      replace(t.inv, st.inv); replace(t.fx, st.fx); replace(t.flags, st.flags);
+      t.score = st.score; t.pos = st.pos; t.lastFork = st.lastFork; t.duelsLeft = st.duelsLeft;
+      replace(t.inv, st.inv); replace(t.flags, st.flags);
     });
+    s.finishers = snap.finishers.slice();
     s.traps.length = 0; snap.traps.forEach((x) => s.traps.push(x));
     replace(s.ev, snap.ev);
     replace(s.stats, snap.stats);
@@ -150,6 +151,7 @@ window.GG = window.GG || {};
         if (to == null) break;
         undo.push(GG.tt('undoFlyt', { hold: t.name }));
         t.pos = to;
+        if (to !== s.board.goal) s.finishers = s.finishers.filter((id) => id !== t.id);
         GG.world.syncPawns();
         GG.save();
         break;

@@ -1,22 +1,22 @@
 /* Kort-generator + "verden" (det store pixel-lærred bag alt).
    Lærredet er 480×270 og skaleres 4× til 1920×1080. Temaets miljø (environments[akt]) bestemmer
-   jord, sti, dekorationer og vandrende zombier – koden her kender ingen temaord. */
+   jord, sti og dekorationer – koden her kender ingen temaord.
+   Brikkerne tegnes stort på lærredet; holdnavne og skilte (START, MÅL, A/B) er HTML i #tags, så de står skarpt. */
 window.GG = window.GG || {};
 (function (GG) {
   'use strict';
   const U = GG.util;
   const W = 480, H = 270;
-  const AREA = { x: 10, y: 34, w: 362, h: 226 }; // fri plads til kortet (HUD dækker resten)
-  const COLS = 11, ROWS = 6;
+  const AREA = { x: 8, y: 51, w: 346, h: 194 }; // fri plads til kortet (HUD dækker resten)
+  const COLS = 6, ROWS = 5; // 3 baner à 6 felter + 2 mellemled = 20 felter = 19 skridt til målet (ca. 5 runder)
 
   /* Felttyper. event er reserveret (begivenheder kommer ved rundestart i stedet). */
   GG.TILE_TYPES = {
-    challenge: { weight: 44 },
-    bonus: { weight: 14 },
-    nisse_says: { weight: 14 },
+    challenge: { weight: 50 },
+    bonus: { weight: 13 },
+    nisse_says: { weight: 13 },
     chance: { weight: 16 },
-    plain: { weight: 8 },
-    shop: { weight: 5 },
+    plain: { weight: 6 },
     event: { weight: 0, stage: 2 },
   };
 
@@ -28,7 +28,7 @@ window.GG = window.GG || {};
     };
   }
 
-  /* Hovedsti i slangeform over 3 baner + 3 forgreninger der mødes igen. */
+  /* Hovedsti i slangeform over 3 baner + 2 forgreninger, der mødes igen. Alle stier er lige lange. */
   GG.generateBoard = function (seed, envIndex) {
     const rnd = U.rng(seed);
     const nodes = [];
@@ -52,13 +52,13 @@ window.GG = window.GG || {};
     for (let i = 0; i < main.length - 1; i++) { main[i].next.push(main[i + 1].id); main[i + 1].prev.push(main[i].id); }
     main.forEach((n, i) => (n.order = i));
 
-    // Forgreninger: én pr. bane, i rækken under banen.
-    const branchLanes = [{ r: 0, alt: 1, forbid: COLS - 1 }, { r: 2, alt: 3, forbid: 0 }, { r: 4, alt: 5, forbid: -1 }];
+    // Forgreninger: én på hver af de to første baner, i rækken under banen.
+    const branchLanes = [{ r: 0, alt: 1, forbid: COLS - 1 }, { r: 2, alt: 3, forbid: 0 }];
     branchLanes.forEach((bl) => {
       const laneNodes = main.filter((n) => n.r === bl.r);
-      for (let tries = 0; tries < 20; tries++) {
-        const len = U.int(3, 5, rnd);
-        const ai = U.int(1, laneNodes.length - len - 2, rnd);
+      for (let tries = 0; tries < 40; tries++) {
+        const len = U.int(3, 4, rnd);
+        const ai = U.int(1, laneNodes.length - len - 1, rnd);
         const a = laneNodes[ai], b = laneNodes[ai + len];
         if (!a || !b) continue;
         const cols = laneNodes.slice(ai + 1, ai + len).map((n) => n.c);
@@ -83,19 +83,13 @@ window.GG = window.GG || {};
     main[main.length - 1].type = 'goal';
     // ingen tomme felter lige efter start
     if (main[1].type === 'plain') main[1].type = 'challenge';
-    // mindst ét butiksfelt pr. kort – ikke lige ved start
-    if (!nodes.some((n) => n.type === 'shop')) {
-      const mid = main[Math.floor(main.length * (0.35 + rnd() * 0.3))];
-      if (mid && mid.type !== 'goal' && mid.type !== 'start') mid.type = 'shop';
-    }
-
     return { seed, env: envIndex, nodes: nodes.map((n) => ({ id: n.id, x: n.x, y: n.y, type: n.type, next: n.next, prev: n.prev, order: n.order, fork: !!n.fork, branch: !!n.branch })), start: main[0].id, goal: main[main.length - 1].id };
   };
 
   /* ---------------- Verden (tegning) ---------------- */
   const world = (GG.world = {
     canvas: null, ctx: null, staticLayer: null, envIndex: 0, board: null,
-    decor: [], walkers: [], drops: [], pawns: {}, highlight: [], time: 0, agent: null,
+    decor: [], walkers: [], drops: [], pawns: {}, highlight: [], forks: [], time: 0, agent: null,
   });
 
   function env() {
@@ -115,12 +109,13 @@ window.GG = window.GG || {};
     world.envIndex = envIndex || 0;
     world.board = board || null;
     world.highlight = [];
+    world.forks = [];
     world.drops = [];
     const rnd = U.rng(seed || (board && board.seed) || 12345);
     const e = env();
     // Dekorationer uden for stien
     world.decor = [];
-    const count = board ? e.decorCount || 14 : (e.decorCount || 14) + 10;
+    const count = board ? Math.min(GG.calm ? 9 : 99, e.decorCount || 14) : (e.decorCount || 14) + 10;
     const nodes = board ? board.nodes : [];
     const segs = [];
     nodes.forEach((n) => n.next.forEach((nid) => { const m = nodes[nid]; segs.push([(n.x + m.x) / 2, (n.y + m.y) / 2]); }));
@@ -128,7 +123,7 @@ window.GG = window.GG || {};
       const x = U.int(4, W - 30, rnd), y = U.int(30, H - 6, rnd);
       const cx = x + 14, cy = y - 8;
       if (board && (cx > AREA.x + AREA.w + 6)) continue;
-      if (nodes.some((n) => Math.abs(n.x - cx) < 22 && Math.abs(n.y - cy) < 22)) continue;
+      if (nodes.some((n) => Math.abs(n.x - cx) < 28 && Math.abs(n.y - (y - 12)) < 30)) continue; // pynt må aldrig dække et felt
       if (segs.some((s) => Math.abs(s[0] - cx) < 18 && Math.abs(s[1] - cy) < 18)) continue;
       if (world.decor.some((d) => Math.abs(d.x - x) < 26 && Math.abs(d.y - y) < 22)) continue;
       const d = U.weighted(e.decor, rnd);
@@ -145,7 +140,7 @@ window.GG = window.GG || {};
     world.decor.sort((a, b) => a.y - b.y);
     // Vandrere
     world.walkers = [];
-    const wc = e.walkerCount || 5;
+    const wc = GG.calm ? 0 : e.walkerCount || 5;
     for (let i = 0; i < wc; i++) {
       world.walkers.push({
         sprite: U.pick(e.walkers, rnd), x: U.int(10, 360, rnd), y: U.int(60, H - 8, rnd),
@@ -271,40 +266,93 @@ window.GG = window.GG || {};
     // glødende dekorationer (radioaktive)
     const items = [];
     world.decor.forEach((d) => { if (d.glow) items.push({ y: d.y, draw: () => {
-      const pulse = 0.25 + 0.2 * Math.sin(t * 3 + d.phase);
+      const pulse = GG.calm ? 0.3 : 0.25 + 0.2 * Math.sin(t * 3 + d.phase);
       c.fillStyle = d.glow; c.globalAlpha = pulse;
       c.beginPath(); c.arc(d.x + 16, d.y - 14, 17, 0, Math.PI * 2); c.fill();
       c.globalAlpha = 1;
-      GG.pixel.draw(c, d.sprite, d.x, d.y - 32 + (Math.sin(t * 2 + d.phase) > 0.95 ? -1 : 0));
+      GG.pixel.draw(c, d.sprite, d.x, d.y - 32 + (!GG.calm && Math.sin(t * 2 + d.phase) > 0.95 ? -1 : 0));
     } }); });
-    if (world.agent) items.push({ y: world.agent.y + 1, draw: () => GG.pixel.draw(c, world.agent.sprite, world.agent.x, world.agent.y - 32 + Math.round(Math.sin(t * 0.7) * 1)) });
+    if (world.agent) items.push({ y: world.agent.y + 1, draw: () => GG.pixel.draw(c, world.agent.sprite, world.agent.x, world.agent.y - 32 + (GG.calm ? 0 : Math.round(Math.sin(t * 0.7)))) });
     world.walkers.forEach((w) => items.push({ y: w.y, draw: () => {
       const bob = w.pause > 0 ? 0 : Math.round(Math.abs(Math.sin(t * 6 + w.phase)) * 2);
       GG.pixel.draw(c, w.sprite, w.x, w.y - 32 - bob, { flip: w.vx < 0 });
     } }));
     world.drops.forEach((d) => items.push({ y: d.y, draw: () => GG.pixel.draw(c, d.sprite, d.x, d.y - 24, { alpha: Math.min(1, d.life) }) }));
     // fremhævede felter (gaffel-valg / aktuelt hold)
-    world.highlight.forEach((id, i) => {
+    const cur = GG.hud && GG.hud.visible && GG.currentTeam ? GG.currentTeam() : null;
+    world.highlight.concat(world.forks).forEach((id) => {
       const n = world.nodeById(id);
       if (!n) return;
-      const r = 14 + Math.round(Math.sin(t * 8) * 2);
-      c.strokeStyle = i === 0 ? GG.pixel.color('hl1') : GG.pixel.color('hl2');
-      c.lineWidth = 2;
-      c.strokeRect(n.x - r, n.y - r, r * 2, r * 2);
+      c.strokeStyle = GG.pixel.color('k'); c.lineWidth = 5;
+      c.strokeRect(n.x - 15, n.y - 15, 30, 30);
+      c.strokeStyle = GG.pixel.color('hl1'); c.lineWidth = 3;
+      c.strokeRect(n.x - 15, n.y - 15, 30, 30);
     });
-    // brikker
-    const cur = GG.currentTeam && GG.currentTeam();
-    Object.entries(world.pawns).forEach(([tid, p]) => items.push({ y: p.y + 6, draw: () => {
-      const team = GG.state.teams.find((x) => x.id === tid);
-      const sameSpot = Object.values(world.pawns).filter((q) => Math.abs(q.x - p.x) < 2 && Math.abs(q.y - p.y) < 2);
-      const k = sameSpot.indexOf(p);
-      const off = sameSpot.length > 1 ? (k - (sameSpot.length - 1) / 2) * 7 : 0;
-      const isCur = cur && team && cur.id === team.id;
-      const bounce = isCur && !p.anim ? Math.round(Math.abs(Math.sin(t * 4)) * 3) : 0;
-      GG.pixel.draw(c, 'brik', p.x - 8 + off, p.y - 20 - p.hop - bounce, { sub: { m: p.color }, key: 'brik' + p.color });
-    } }));
     items.sort((a, b) => a.y - b.y).forEach((it) => it.draw());
+    drawPawns(c, cur);
   };
+
+  /* ---------- Brikker, navneskilte og skilte ---------- */
+  const PAWN = 2; // skala: 16×20 → 32×40
+  function pawnSprite(color) {
+    const d = GG.sprites.defaults.brik;
+    return GG.pixel.get(Object.assign({}, d, { outline: '#ffffff' }), { m: color }, 'brikHvid' + color);
+  }
+  /* Hold på samme felt stilles ved siden af hinanden. Holdet på tur tegnes sidst (forrest). */
+  function drawPawns(c, cur) {
+    const tags = {};
+    const list = world.board ? Object.entries(world.pawns) : [];
+    list.sort((a, b) => (cur && a[0] === cur.id ? 1 : 0) - (cur && b[0] === cur.id ? 1 : 0) || a[1].y - b[1].y);
+    list.forEach(([tid, p]) => {
+      const team = GG.teamById(tid);
+      if (!team) return;
+      const same = Object.values(world.pawns).filter((q) => !q.anim && !p.anim && Math.abs(q.x - p.x) < 2 && Math.abs(q.y - p.y) < 2);
+      const k = Math.max(0, same.indexOf(p)), n = Math.max(1, same.length);
+      const isCur = !!cur && cur.id === tid;
+      const step = n > 4 ? 10 : 15;
+      const x = Math.max(p.x, 17 + (step * (n - 1)) / 2) + (k - (n - 1) / 2) * step; // ingen brik ud over kanten
+      const foot = p.y + 6 - p.hop;
+      c.globalAlpha = 0.35; c.fillStyle = '#000';
+      c.beginPath(); c.ellipse(x, p.y + 5, 13, 4, 0, 0, Math.PI * 2); c.fill();
+      c.globalAlpha = 1;
+      c.drawImage(pawnSprite(p.color), Math.round(x - 8 * PAWN), Math.round(foot - 19 * PAWN), 16 * PAWN, 20 * PAWN);
+      // navneskilt over brikken – på øverste række under feltet, så det ikke gemmer sig bag turlinjen.
+      // Hold på samme felt får skiltene stablet.
+      // Står der brikker lige ovenover, hvis skilte hænger ned, kommer skiltene også under feltet her.
+      const top = p.y < 95;
+      const low = top || Object.values(world.pawns).some((q) => q.y < 95 && p.y - q.y < 95 && Math.abs(q.x - p.x) < 50);
+      const atStart = world.board && Math.abs(p.x - world.nodeById(world.board.start).x) < 2 && top;
+      tags['p' + tid] = { cls: 'pawn' + (isCur ? ' cur' : ''), text: team.name, color: team.color, x: n > 1 ? p.x : x, y: low ? p.y + (atStart ? 37 : 25) + k * 12.5 : foot - 19 * PAWN - 2 - (n - 1 - k) * 12.5 };
+    });
+    if (world.board && GG.hud && GG.hud.visible) {
+      const s = world.nodeById(world.board.start), g = world.nodeById(world.board.goal);
+      tags.start = { cls: 'sign', text: GG.tt('skiltStart'), x: s.x, y: s.y + 14 };
+      tags.goal = { cls: 'sign goal', text: GG.tt('skiltMaal'), x: g.x, y: g.y + 14 };
+      world.forks.forEach((id, i) => { const n = world.nodeById(id); if (n) tags['f' + i] = { cls: 'fork', text: i ? 'B' : 'A', x: n.x, y: n.y }; });
+    }
+    syncTags(GG.hud && GG.hud.visible ? tags : {});
+  }
+  const tagEls = {};
+  function syncTags(tags) {
+    const host = document.getElementById('tags');
+    if (!host) return;
+    Object.keys(tagEls).forEach((k) => { if (!tags[k]) { tagEls[k].el.remove(); delete tagEls[k]; } });
+    Object.entries(tags).forEach(([k, t]) => {
+      let o = tagEls[k];
+      if (!o) { o = tagEls[k] = { el: document.createElement('div'), sig: '', pos: '' }; host.appendChild(o.el); }
+      const sig = t.cls + '|' + t.text + '|' + (t.color || '');
+      if (o.sig !== sig) {
+        o.sig = sig;
+        o.el.className = 'tag ' + t.cls;
+        o.el.textContent = t.text;
+        if (t.color) o.el.style.setProperty('--tc', t.color);
+        o.half = o.el.offsetWidth / 2;
+        o.pos = '';
+      }
+      const pos = Math.round(t.x * 4) + ',' + Math.round(t.y * 4);
+      if (o.pos !== pos) { o.pos = pos; o.el.style.left = Math.round(Math.min(1400 - o.half, Math.max(o.half + 12, t.x * 4))) + 'px'; o.el.style.top = Math.round(t.y * 4) + 'px'; }
+    });
+  }
 
   world.W = W; world.H = H; world.AREA = AREA;
 })(window.GG);

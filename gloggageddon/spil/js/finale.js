@@ -1,8 +1,8 @@
 /* FINALEN: Nissens gåde.
-   Svaret er én af spillerne (med nok fakta: spm. 14 "helt dit eget", andre fakta, flertal i "Hvem i selskabet",
+   Svaret er én af spillerne (med nok fakta: spm. 16 "helt dit eget", andre fakta, flertal i "Hvem i selskabet",
    historier om personen) – ellers en reserve-gåde fra temaet (et ord eller en ting).
-   Gåden er 3–4 rimede, vage linjer (skabeloner i temaet). Hints er personens fakta – det vageste først, spm. 14 sidst.
-   Hints efter placering: nr. 1 får 3, nr. 2 får 2, resten 1. Hver Hint-kupon giver +1. Et nyt hint hvert 45. sekund,
+   Gåden er 3–4 rimede, vage linjer (skabeloner i temaet). Hints er personens fakta – det vageste først, spm. 16 sidst.
+   Hints efter placering: nr. 1 får 3, nr. 2 får 2, resten 1. Et nyt hint hvert 45. sekund,
    de bedst placerede hold først. Buzzer: hvert hold har en tast (1–6). Forkert svar = "NEJ!" og 30 sekunders frys.
    Rigtigt svar = Den Gyldne Sut. Svaret vises ALDRIG i spillederpanelet. */
 window.GG = window.GG || {};
@@ -13,9 +13,9 @@ window.GG = window.GG || {};
   const fin = (GG.finale = { forceReserve: false, HINT_EVERY: 45, FREEZE: 30, HINT_SHOW: 10, LAST_CHANCE: 60 });
 
   const VOTE_FIELDS = ['hvemSent', 'hvemOverlever', 'hvemHemmelig', 'hvemTelefon'];
-  /* Fra vagt til tydeligt. 'unik' (spm. 14) kommer altid sidst. */
-  const HINT_ORDER = ['ret', 'film', 'sang', 'tal', 'god', 'daarlig', 'dumkoeb', 'apoMed', 'apoDoed', 'vane', 'job', 'sigertit', 'hemmelig', 'pinlig', 'vote', 'historie', 'linje'];
-  const MIN_FACTS = 4; // ud over spm. 14
+  /* Fra vagt til tydeligt. 'unik' (spm. 16) kommer altid sidst. */
+  const HINT_ORDER = ['ret', 'film', 'sang', 'tal', 'god', 'daarlig', 'million', 'elevator', 'irriterer', 'barndom', 'dumkoeb', 'apoMed', 'apoDoed', 'vane', 'job', 'sigertit', 'hemmelig', 'pinlig', 'vote', 'historie', 'linje'];
+  const MIN_FACTS = 4; // ud over spm. 16
 
   const val = (p, f) => { const v = f === 'linje' ? p.line : p.facts && p.facts[f]; return v && String(v).trim() ? String(v).trim().replace(/\s*\.+$/, '') : null; };
   const normName = (s) => String(s || '').trim().toLowerCase();
@@ -66,7 +66,7 @@ window.GG = window.GG || {};
   function stories(p) {
     return S().players.filter((a) => a.id !== p.id && sameName(p, a.facts && a.facts.historieNavn) && val(a, 'historie')).map((a) => val(a, 'historie'));
   }
-  /* Ordnet liste af hint-HTML (uden spm. 14) */
+  /* Ordnet liste af hint-HTML (uden spm. 16) */
   fin.personFacts = function (p) {
     const out = [];
     HINT_ORDER.forEach((k) => {
@@ -94,11 +94,9 @@ window.GG = window.GG || {};
     const s = S();
     if (s.finale && s.finale.v === 3) return s.finale;
     const place = fin.placement();
-    const quota = {}, kupon = {}, given = {}, frozen = {};
+    const quota = {}, given = {}, frozen = {};
     place.forEach((t, i) => {
-      kupon[t.id] = (t.inv && t.inv.hint) || 0;
-      if (t.inv) t.inv.hint = 0; // kuponerne indløses nu
-      quota[t.id] = (i === 0 ? 3 : i === 1 ? 2 : 1) + kupon[t.id];
+      quota[t.id] = i === 0 ? 3 : i === 1 ? 2 : 1;
       given[t.id] = 0;
       frozen[t.id] = 0;
     });
@@ -108,7 +106,7 @@ window.GG = window.GG || {};
     const keys = {};
     s.order.forEach((ti, i) => { keys[s.teams[ti].id] = String(i + 1); });
 
-    const f = { v: 3, quota, kupon, given, frozen, queue, keys, t: 0, lastHint: 0, winner: null, done: false, introDone: false, finalStart: null };
+    const f = { v: 3, quota, given, frozen, queue, keys, t: 0, lastHint: 0, winner: null, done: false, introDone: false, finalStart: null };
     const cands = fin.forceReserve ? [] : fin.candidates();
     if (cands.length) {
       const p = U.pick(cands);
@@ -334,7 +332,7 @@ window.GG = window.GG || {};
     }
     const s = S();
     const rows = fin.placement().map((t) => `<tr><td><span class="swatch" style="background:${t.color}"></span> ${U.esc(t.name)}</td><td class="key-cell"><span class="key">${f.keys[t.id]}</span></td>
-      <td>${GG.t('finaleHintTal', { n: f.quota[t.id], m: f.quota[t.id] })}${f.kupon[t.id] ? ` <span class="small">(${GG.t('finaleKuponer', { n: f.kupon[t.id] })})</span>` : ''}</td></tr>`).join('');
+      <td>${GG.t('finaleHintTal', { n: f.quota[t.id], m: f.quota[t.id] })}</td></tr>`).join('');
     (story.length ? GG.scroll.set : GG.scroll.open)(`<h2>${GG.t('finaleReglerTitel')}</h2><div class="fact-card prep small-left">${GG.t('finaleRegler', { n: fin.HINT_EVERY, f: fin.FREEZE, sut: GG.tt('sutNavn'), smil: GG.data('finaleSutSmil') || 5 })}</div>
       <table class="fin-table">${rows}</table>
       <div class="row-btns"><button class="btn gold" data-choice="ok" data-space>${GG.t('finaleStart')} <span class="key">␣</span></button></div>`, { size: 'wide' });

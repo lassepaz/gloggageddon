@@ -28,7 +28,6 @@ window.GG = window.GG || {};
   st.frozen = (team) => inc(S().frozen, team.id);
   st.roast = (pid) => { if (pid) inc(S().roasts, pid); };
   st.event = (id) => S().events.push({ id, round: GG.state.round });
-  st.power = (pid, id) => S().powers.push({ pid, id, round: GG.state.round });
   st.finaleNej = (team) => inc(S().finaleNej, team.id);
   /* Flest fejl i træk (kaldes efter hver bedømmelse) */
   st.streak = function (team) {

@@ -7,8 +7,8 @@ window.GG = window.GG || {};
   const U = GG.util;
   const ch = (GG.challenges = {});
 
-  /* Spm. 14 ("helt dit eget", felt 'unik') gemmes til finalen (finale.js) og bruges ikke her. */
-  const WHO_FIELDS = ['hemmelig', 'pinlig', 'sigertit', 'dumkoeb', 'god', 'daarlig', 'tal', 'film', 'sang', 'ret'];
+  /* Spm. 16 ("helt dit eget", felt 'unik') gemmes til finalen (finale.js) og bruges ikke her. */
+  const WHO_FIELDS = ['hemmelig', 'pinlig', 'sigertit', 'dumkoeb', 'god', 'daarlig', 'tal', 'film', 'sang', 'ret', 'million', 'barndom', 'irriterer', 'elevator', 'job', 'vane', 'apoMed', 'apoDoed'];
   const LIE_FIELDS = ['hemmelig', 'pinlig', 'god', 'dumkoeb', 'daarlig'];
   const FAV_FIELDS = ['film', 'sang', 'ret'];
 
@@ -204,10 +204,9 @@ window.GG = window.GG || {};
       const ps = GG.teamPlayers(team);
       const tegner = U.pick(ps);
       const gaettere = ps.filter((p) => p !== tegner).map((p) => p.name).join(' & ');
-      const venstre = ch.useVenstre(team);
-      const twist = !venstre && Math.random() < 0.35;
+      const twist = Math.random() < 0.35;
       GG.scroll.open(`${header('tegn', team)}<div class="fact-card">${GG.t('tegnInstruks', { tegner: tegner.name, gaettere })}</div>
-        ${venstre}${twist ? `<div class="freeze">${GG.t('tegnTwist')}</div>` : ''}
+        ${twist ? `<div class="freeze">${GG.t('tegnTwist')}</div>` : ''}
         <div class="row-btns"><button class="btn gold" data-choice="go" data-space>${GG.t('tegnKlar')} <span class="key">␣</span></button></div>`, { size: 'wide' });
       await GG.waitChoice();
       GG.scroll.set(`${header('tegn', team)}<div class="sub">${GG.t('tegnKunTegner', { tegner: tegner.name })}</div>
@@ -224,42 +223,31 @@ window.GG = window.GG || {};
     },
   };
 
-  /* Venstrehånd (ulempe fra butikken) bruges ved næste tegne-udfordring. Returnerer HTML-banner eller ''. */
-  ch.useVenstre = function (team) {
-    if (!team.fx || !team.fx.venstre) return '';
-    team.fx.venstre = false;
-    GG.hud.update();
-    const it = GG.items.get('venstre');
-    return `<div class="freeze">${GG.t('venstreAktiv', { ikon: it.ikon, navn: it.navn })}</div>`;
-  };
-
   /* ---------- Mellemfase: "Gør klar" – hvad skal der ske, og hvad skal I bruge? ----------
-     Returnerer null (klar) eller 'redraw' / 'skip' (superkraften Fikser det). */
+     Her bruges holdets kort (powers.js). Returnerer null (klar) eller 'redraw' (Skip-kortet). */
   ch.prepare = async function (team, type, opts) {
     const info = ch.info()[type];
     const udstyr = info.udstyr ? `<div class="gear">${GG.t('udstyr_' + info.udstyr)}</div>` : '';
-    let gas = '';
-    if (team.fx && team.fx.gas) {
-      team.fx.gas = false;
-      GG.hud.update();
-      const it = GG.items.get('gas');
-      gas = `<div class="freeze">${GG.t('gasAktiv', { ikon: it.ikon, navn: it.navn })}</div>`;
-    }
-    const noPower = opts && (opts.straf || opts.retry);
-    GG.scroll.open(`<div class="sub">${GG.t('klarOmLidt')}</div><h2>${info.title}</h2>
-      <div class="sub">${GG.t('klarFor', { hold: team.name })}</div>
-      ${opts && opts.straf ? `<div class="answer">${GG.t('strafMime')}</div>` : ''}
-      <div class="fact-card prep">${info.klar}</div>${udstyr}${gas}
-      <div class="row-btns"><button class="btn gold" data-choice="klar" data-space>${GG.t('klarKnap')} <span class="key">␣</span></button></div>
-      ${noPower ? '' : GG.powers.buttons(team, 'prepare')}`, { size: 'wide' });
-    for (;;) {
+    const straf = opts && opts.straf;
+    const d = GG.items.get('dobbelt');
+    for (let first = true; ; first = false) {
+      const dbl = team.flags.dobbelt && !straf && !GG.powers.NO_DOUBLE.includes(type);
+      (first ? GG.scroll.open : GG.scroll.set)(`<div class="sub">${GG.t('klarOmLidt')}</div><h2>${info.title}</h2>
+        <div class="sub">${GG.t('klarFor', { hold: team.name })}</div>
+        ${straf ? `<div class="answer">${GG.t('strafMime')}</div>` : ''}
+        <div class="fact-card prep">${info.klar}</div>${udstyr}
+        ${dbl ? `<div class="badge dbl">${GG.t('kortDobbeltAktiv', { ikon: d.ikon, navn: d.navn })}</div>` : ''}
+        <div class="row-btns"><button class="btn gold" data-choice="klar" data-space>${GG.t('klarKnap')} <span class="key">␣</span></button>${straf ? '' : GG.powers.buttons(team, type)}</div>`, { size: 'wide' });
       const c = await GG.waitChoice();
-      if (GG.powers.isChoice(c)) { const r = await GG.powers.use(c, team); if (r) return r; continue; }
-      return null;
+      if (!GG.powers.isChoice(c)) return null;
+      const r = GG.powers.use(c, team);
+      if (r) return r;
     }
   };
 
   ch.TYPES = ['hvem', 'loegn', 'mime', 'ryg', 'tegn'];
+  ch.PERSONAL = ['hvem', 'loegn']; // gæt på hinanden – challenges3.js lægger flere til
+  ch.PERSONAL_SHARE = 0.6;         // så stor en del af udfordringerne handler om gæsterne
   ch.forced = null; // testkrog
 
   /* Vælger en mulig type. Alle typer skal komme, før en type gentages: vælg blandt de mindst brugte.
@@ -272,11 +260,10 @@ window.GG = window.GG || {};
     let types = U.shuffle(ch.TYPES).filter((t) => ch[t].feasible(team) && !(except || []).includes(t));
     if (!types.length) types = ch.TYPES.filter((t) => ch[t].feasible(team));
     if (types.length > 1) types = types.filter((t) => t !== last);
-    // Venstrehånd: en tegne-udfordring er oplagt
-    if (team.fx && team.fx.venstre && Math.random() < 0.5) {
-      const draw = types.filter((t) => t === 'tegn' || t === 'blind');
-      if (draw.length) return U.pick(draw);
-    }
+    // Lidt over halvdelen skal handle om gæsterne selv
+    const personal = Math.random() < ch.PERSONAL_SHARE;
+    const group = types.filter((t) => ch.PERSONAL.includes(t) === personal);
+    if (group.length) types = group;
     const count = (t) => usedList.filter((x) => x === t).length;
     const min = Math.min.apply(null, types.map(count));
     return types.filter((t) => count(t) === min)[0] || 'mime';
@@ -284,7 +271,7 @@ window.GG = window.GG || {};
   ch.feasibleTypes = (team) => ch.TYPES.filter((t) => ch[t].feasible(team));
 
   /* Kører en udfordring (klar-fase + selve udfordringen) som et afbrydeligt forløb.
-     Spillederpanelet kan springe over ({skipped}) eller trække en ny ({redraw}); det samme kan Fikser det. */
+     Spillederpanelet kan springe over ({skipped}) eller trække en ny ({redraw}); det samme kan Skip-kortet. */
   ch.run = async function (team, type, opts) {
     const except = [];
     for (;;) {
@@ -296,7 +283,6 @@ window.GG = window.GG || {};
       const res = await GG.flow.run(async () => {
         const sig = await ch.prepare(team, t, opts);
         if (sig === 'redraw') return { redraw: true };
-        if (sig === 'skip') return { skipped: true };
         const r = await ch[t].run(team, opts);
         return Object.assign(r || { ok: false }, { type: (r && r.type) || t });
       });
@@ -314,5 +300,5 @@ window.GG = window.GG || {};
   };
 
   /* Til udfordringerne i challenges2.js */
-  ch.util = { header, judgeButtons, judge, timed, used, mark, val, others, mimeTopic };
+  ch.util = { factPool, header, judgeButtons, judge, timed, used, mark, val, others, mimeTopic };
 })(window.GG);

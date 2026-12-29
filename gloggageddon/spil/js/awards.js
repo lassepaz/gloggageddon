@@ -18,7 +18,6 @@ window.GG = window.GG || {};
   }
   const teamMax = (o) => { const r = maxBy(S().teams, (t) => n0(o, t.id)); return r && { team: r.item, v: r.v }; };
   const perfFail = (pid, type) => { const p = (S().stats.perf || {})[pid]; return (p && p[type] && p[type].fail) || 0; };
-  const powerCount = (pid) => (S().stats.powers || []).filter((x) => x.pid === pid).length;
   const typeTitle = (t) => { const i = GG.challenges.info()[t]; return i ? i.title : t; };
 
   function votesFor(pid) {
@@ -47,7 +46,6 @@ window.GG = window.GG || {};
     mestRamt: () => teamMax(S().stats.harmTaken),
     skjold: () => teamMax(S().stats.blocked),
     langsomst: () => { const f = S().stats.slowest; return f && { team: GG.teamById(f.team), v: f.sek, type: typeTitle(f.type) }; },
-    superkraft: () => { const r = maxBy(S().players, (p) => powerCount(p.id)); return r && { player: r.item, v: r.v }; },
     tegnFejl: () => { const r = maxBy(S().players, (p) => perfFail(p.id, 'tegn')); return r && { player: r.item, v: r.v }; },
     flestSmil: () => teamMax(S().stats.earned),
     finaleNej: () => teamMax(S().stats.finaleNej),
@@ -98,7 +96,6 @@ window.GG = window.GG || {};
       case 'mimeFejl': return perfFail(p.id, 'mime');
       case 'tegnFejl': return perfFail(p.id, 'tegn') + perfFail(p.id, 'blind');
       case 'roastet': return n0(st.roasts, p.id);
-      case 'kraft': return powerCount(p.id);
       case 'holdFrosset': return n0(st.frozen, tid);
       case 'holdSabotoer': return n0(st.harmGiven, tid);
       case 'holdOffer': return n0(st.harmTaken, tid);
@@ -273,7 +270,6 @@ window.GG = window.GG || {};
       });
       GG.sfx('fanfare');
       ui().querySelector('#again').onclick = () => {
-        s.players.forEach((p) => { p.powerAct = null; });
         const keep = { settings: s.settings, players: s.players };
         GG.state = GG.createState();
         Object.assign(GG.state, keep);

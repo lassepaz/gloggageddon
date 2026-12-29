@@ -21,11 +21,17 @@ window.GG = window.GG || {};
   };
   /* Trækker n ubrugte spørgsmål fra kategorien (starter forfra, hvis den er tømt). */
   duel.draw = function (cat, n) {
-    let pool = cat.q.filter((q) => !GG.state.usedQuiz.includes(q.q));
-    if (pool.length < n) pool = cat.q.slice();
+    const hard = cat.q.filter((q) => !q.let); // de letteste bruges kun i lyn-spørgsmål og Lynrunden
+    let pool = hard.filter((q) => !GG.state.usedQuiz.includes(q.q));
+    if (pool.length < n) pool = hard;
     const qs = U.shuffle(pool).slice(0, n);
-    qs.forEach((q) => GG.state.usedQuiz.push(q.q));
+    qs.forEach(GG.quiz.mark);
     return qs;
+  };
+  /* «Os selv»: spørgsmål om de spillere, der ikke er med i duellen. null, hvis der er for få. */
+  duel.selfCategory = function (a, b) {
+    const q = GG.quiz.pickPersonQuestions((p) => !a.players.includes(p.id) && !b.players.includes(p.id), 3);
+    return q.length === 3 ? { id: 'os', navn: GG.tt('duelOsSelv'), q } : null;
   };
   duel.run = async function (challenger) {
     const s = GG.state;
@@ -44,7 +50,8 @@ window.GG = window.GG || {};
       <p class="center dim">${GG.t('duelAccept', { hold: opp.name })}</p>`);
     const stake = +(await GG.waitChoice());
     // 3) kategori
-    const cats = duel.categories();
+    const self = duel.selfCategory(challenger, opp);
+    const cats = (self ? [self] : []).concat(duel.categories());
     GG.scroll.set(`<h2>${GG.t('duelTitel')}</h2><div class="sub">${GG.t('duelKategori', { hold: challenger.name, modstander: opp.name })}</div>
       <div class="row-btns cats">${cats.map((k, i) => `<button class="btn ${i % 3 === 1 ? 'alt' : i % 3 === 2 ? 'gold' : ''}" data-choice="${k.id}">${U.esc(k.navn)}</button>`).join('')}</div>
       <div class="gear">${GG.t('udstyr_papir')}</div>`);
@@ -53,13 +60,12 @@ window.GG = window.GG || {};
     challenger.duelsLeft--;
     // 3) dramatisk DUEL-skærm
     await GG.scroll.close();
-    if (GG.fx) GG.fx.forceFlyer();
+    if (!GG.calm) GG.fx.forceFlyer();
     await GG.banner(GG.t('duelBanner'), `${U.esc(challenger.name)} ${GG.t('mod')} ${U.esc(opp.name)}`, 2400);
     const qs = duel.draw(cat, 3);
     let sa = 0, sb = 0;
     const head = () => `<div class="duel-head"><div class="side">${figs(challenger, 5)}<h3>${U.esc(challenger.name)}</h3><div class="duel-score">${sa}</div></div>
       <div class="vs">VS</div><div class="side">${figs(opp, 5)}<h3>${U.esc(opp.name)}</h3><div class="duel-score">${sb}</div></div></div>`;
-    const both = [challenger, opp];
     const judgeRow = `<div class="row-btns judge-row"><button class="btn" data-choice="a">${U.esc(challenger.name)}</button><button class="btn alt" data-choice="b">${U.esc(opp.name)}</button>
         <button class="btn gold" data-choice="begge">${GG.t('begge')}</button><button class="btn ghost" data-choice="ingen">${GG.t('ingen')}</button></div><p class="center dim small">${GG.t('hvemHavdeRet')}</p>`;
     for (let i = 0; i < qs.length; i++) {
@@ -67,32 +73,14 @@ window.GG = window.GG || {};
       const p = GG.quiz.prep(q);
       const c = (i === 0 ? GG.scroll.open : GG.scroll.set)(`${head()}<div class="sub">${GG.t('duelSpm', { i: i + 1, n: qs.length, kat: cat.navn })}</div>
         <div class="fact-card">${U.esc(q.q)}</div>${GG.quiz.html(p, false)}<div class="gear small">${GG.t(p.opts ? 'duelSkrivBogstav' : 'duelSkriv')}</div><div class="timer">${SEK}</div>
-        <div class="row-btns"><button class="btn gold" data-choice="vis" data-space>${GG.t('visSvar')} <span class="key">␣</span></button>${GG.quiz.kildeButtons(both)}</div>
-        ${GG.powers.buttons(both, 'duelQ')}`, { size: 'wide' });
-      GG.quiz.setActive(c, p);
+        <div class="row-btns"><button class="btn gold" data-choice="vis" data-space>${GG.t('visSvar')} <span class="key">␣</span></button></div>`, { size: 'wide' });
       await GG.raceChoice(GG.clock.countdown(SEK, c.querySelector('.timer')));
-      GG.quiz.setActive(null);
       const c2 = GG.scroll.content();
       if (p.opts) GG.quiz.reveal(c2, p, -1);
-      c2.querySelectorAll('.pw-row').forEach((x) => x.remove());
       c2.querySelector('.gear').outerHTML = `<div class="gear small">${GG.t('duelVend')}</div>`;
       c2.querySelector('.timer').outerHTML = `<div class="answer">${GG.t('svaret', { v: (p.opts ? GG.quiz.LETTERS[p.right] + ': ' : '') + q.a })}</div>`;
       c2.querySelector('.row-btns').outerHTML = judgeRow;
-      let w = await GG.waitChoice();
-      // Kildekritik: rummet dømmer svaret igen (én gang pr. akt)
-      const pwHtml = GG.powers.buttons(both, 'duelJudge');
-      if (pwHtml) {
-        const c3 = GG.scroll.content();
-        c3.querySelectorAll('.judge-row + p').forEach((x) => x.remove());
-        c3.querySelector('.judge-row').outerHTML = `<div class="answer small">${GG.t('duelDom', { v: w === 'a' ? challenger.name : w === 'b' ? opp.name : GG.tt(w === 'begge' ? 'begge' : 'ingen') })}</div>
-          <div class="row-btns judge-row"><button class="btn" data-choice="ok" data-space>${GG.t('videre')} <span class="key">␣</span></button></div>${pwHtml}`;
-        const k = await GG.waitChoice();
-        if (GG.powers.isChoice(k) && (await GG.powers.use(k, challenger)) === 'rejudge') {
-          c3.querySelectorAll('.pw-row, .answer.small').forEach((x) => x.remove());
-          c3.querySelector('.judge-row').outerHTML = judgeRow;
-          w = await GG.waitChoice();
-        }
-      }
+      const w = await GG.waitChoice();
       if (w === 'a' || w === 'begge') sa++;
       if (w === 'b' || w === 'begge') sb++;
     }
@@ -103,15 +91,15 @@ window.GG = window.GG || {};
       html = `<div class="result-big bad">${GG.t('duelUafgjortTitel')}</div>${GG.roast.block(challenger)}`;
     } else {
       winner = sa > sb ? challenger : opp; loser = winner === challenger ? opp : challenger;
-      const hadShield = !!loser.flags.shield;
+      const hadShield = GG.items.has(loser, 'skjold') && loser.score > 0;
       const paid = -GG.addScore(loser, -stake * 2);
-      // Kan taberen ikke betale (0 smil), betaler {boss} indsatsen af lommepengene, så duellen altid er værd at vinde.
-      const won = hadShield ? paid : Math.max(paid, stake);
-      if (won) GG.addScore(winner, won);
+      // Kan taberen ikke betale (0 smil eller skjold), betaler {boss} indsatsen, så duellen altid er værd at vinde.
+      const won = Math.max(paid, stake);
+      GG.addScore(winner, won);
       GG.roast.noteFail(loser);
       GG.fx.burst(240, 120, GG.data('burstColors'), 90);
       html = `<div class="result-big good">${GG.t('duelVinder', { hold: winner.name })}</div>
-        <div class="answer">${paid ? GG.t('duelBetaler', { taber: loser.name, n: paid }) : hadShield ? GG.t('duelSkjold', { taber: loser.name }) : GG.t('duelFattig', { taber: loser.name, hold: winner.name, n: won })}</div>
+        <div class="answer">${paid ? GG.t('duelBetaler', { taber: loser.name, n: paid }) : hadShield ? GG.t('duelSkjold', { taber: loser.name, hold: winner.name, n: won }) : GG.t('duelFattig', { taber: loser.name, hold: winner.name, n: won })}</div>
         ${GG.roast.block(loser)}`;
     }
     GG.roast.boredom(-15);

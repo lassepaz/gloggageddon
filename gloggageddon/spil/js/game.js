@@ -1,6 +1,7 @@
 /* Spilmotoren: akter → runder → ture. Tur = rul → flyt → felt → smil → næste hold.
    Plus HUD (turbjælke, smil-tavle med inventar, kedsomhedsmåler).
-   Etape 2: butik, begivenheder, missioner, fælder, indhentningsbonus, superkræfter og checkpoints (autosave). */
+   Etape 2: butik, begivenheder, missioner, fælder, indhentningsbonus, kort og checkpoints (autosave).
+   En akt er et kapløb: når første hold er i mål, spilles runden færdig – så slutter akten. */
 window.GG = window.GG || {};
 (function (GG) {
   'use strict';
@@ -40,16 +41,17 @@ window.GG = window.GG || {};
     if (GG.gm && GG.gm.open) GG.gm.render();
     if (!hud.visible || !s.teams.length) return;
     const cur = GG.currentTeam(), nxt = GG.nextTeam();
-    const badges = [s.ev.double === s.round ? `<span class="hb dbl">${GG.t('dobbeltKort')}</span>` : '', s.ev.shopClosedAct === s.act ? `<span class="hb off">${GG.t('butikLukketKort')}</span>` : ''].join('');
+    const badges = [s.ev.double === s.round ? `<span class="hb dbl">${GG.t('dobbeltKort')}</span>` : '', s.ev.shopClosedRound === s.round ? `<span class="hb off">${GG.t('butikLukketKort')}</span>` : ''].join('');
     document.getElementById('hTurn').innerHTML = `<div class="figs">${GG.teamPlayers(cur).map((p) => GG.sprites.figureImg(p.look, 2)).join('')}</div>
       <div class="now">${GG.t('turNu', { hold: cur.name })}</div><div class="next">${GG.t('turNaeste', { hold: nxt.name })}</div>${badges}
-      <div class="round">${GG.t('hudRunde', { n: s.round, total: GG.totalRounds(), akt: s.act })}</div>`;
+      <div class="round">${GG.t('hudRunde', { n: s.roundInAct, akt: s.act, akter: s.acts })}${game.lastRound() ? ' 🏁' : ''}</div>`;
     const smil = GG.data('smilNavne');
     document.getElementById('hScore').innerHTML = `<h3>${GG.t('smilTavle')}</h3>` + s.teams.map((t) => {
-      const f = [t.flags.shield ? '🛡️' : '', t.flags.extraTurn ? '⏩' : '', t.flags.leaderPicks ? '🎯' : '', t.duelsLeft > 0 ? '⚔️'.repeat(t.duelsLeft) : ''].join('');
-      const inv = GG.items ? GG.items.icons(t) : '';
+      const f = [t.flags.extraTurn ? '⏩' : '', t.flags.leaderPicks ? '🎯' : '', t.duelsLeft > 0 ? '⚔️'.repeat(t.duelsLeft) : ''].join('');
+      const inv = GG.items.icons(t);
+      const left = game.toGoal(t);
       return `<div class="row ${t === cur ? 'active' : ''}"><span class="swatch" style="background:${t.color}"></span><span class="tname">${U.esc(t.name)}</span><span class="flags">${f}</span><span class="pts">${t.score}</span></div>
-        ${inv ? `<div class="invrow">${inv}</div>` : ''}`;
+        <div class="invrow"><span class="left">${left ? GG.t('tilMaal', { n: left }) : GG.t('iMaal')}</span>${inv}</div>`;
     }).join('') + `<div class="foot">${GG.t('smilFod', { smil: smil[s.round % smil.length], rosiner: s.gags.rosiner })}</div>`;
     const b = s.gags.kedsomhed;
     const quips = GG.data('kedsomhedQuips');
@@ -59,6 +61,14 @@ window.GG = window.GG || {};
     el.innerHTML = `<div>${GG.pixel.img('ludvig', 4)}</div><div style="flex:1"><div class="lbl">${GG.t('kedsomhed')}</div>
       <div class="bar"><div class="fill" style="width:${b}%"></div></div><div class="quip">${U.fill(quips[qi], GG.baseVars())}</div></div>`;
   };
+
+  /* Felter tilbage til målet (alle stier er lige lange) */
+  game.toGoal = function (team) {
+    const n = GG.world.nodeById(team.pos), g = GG.world.nodeById(S().board && S().board.goal);
+    return n && g ? g.order - n.order : 0;
+  };
+  /* Er det aktens sidste runde? */
+  game.lastRound = () => S().finishers.length > 0 || S().roundInAct >= S().maxRounds;
 
   /* Smil fra felter og udfordringer tæller dobbelt i "{boss} vågner"-runden */
   game.boost = (n) => (n > 0 && S().ev.double === S().round ? n * 2 : n);
@@ -72,12 +82,12 @@ window.GG = window.GG || {};
   /* ---------- Akter og runder ---------- */
   game.begin = async function () {
     const s = S();
-    s.acts = s.settings.length === 'fuld' ? 3 : 1;
-    s.roundsPerAct = 4;
+    s.acts = s.settings.length === 'fuld' ? 2 : 1;
     s.round = 0;
     s.act = 0;
     s.scene = 'spil';
-    if (GG.powers) GG.powers.ensure();
+    GG.powers.ensure();
+    GG.powers.grant();
     GG.checkpoint('act');
     // Papir og blyant (og sko) skal ligge klar, før vi går i gang
     GG.scroll.open(`<h2>${GG.t('papirTitel')}</h2><div class="gear big">📝 ✏️ 👟</div><div class="fact-card prep">${GG.t('papirTekst')}</div>
@@ -92,6 +102,7 @@ window.GG = window.GG || {};
     s.act = act;
     s.roundInAct = 0;
     s.traps = [];
+    s.finishers = [];
     s.board = GG.generateBoard(U.newSeed(), act - 1);
     s.teams.forEach((t) => { t.pos = s.board.start; t.lastFork = null; t.duelsLeft = GG.duel.perAct(); });
     GG.world.setScene(act - 1, s.board);
@@ -112,7 +123,7 @@ window.GG = window.GG || {};
     s.roundInAct++;
     s.turnIndex = 0;
     hud.update();
-    await GG.banner(GG.t('rundeBanner', { n: s.round, total: GG.totalRounds() }), GG.t('rundeBanner2', { akt: s.act, navn: env().name.toUpperCase() }));
+    await GG.banner(GG.t('rundeBanner', { n: s.roundInAct }), GG.t('rundeBanner2', { akt: s.act, navn: env().name.toUpperCase() }));
     // fører/bundprop-gag efter første runde
     if (s.round > 1 && Math.random() < 0.7) {
       const sorted = s.teams.slice().sort((a, b) => b.score - a.score);
@@ -122,6 +133,7 @@ window.GG = window.GG || {};
     }
     if (Math.random() < 0.3) { GG.state.gags.rosiner++; if (Math.random() < 0.5) GG.toast(GG.t('rosinGag', { n: GG.state.gags.rosiner }), 4000); }
     if (GG.events) await GG.events.maybe();
+    if (s.round > 1) await GG.shop.round();
     game.turn();
   };
 
@@ -131,7 +143,6 @@ window.GG = window.GG || {};
     s.scene = 'spil';
     GG.currentScene = null;
     document.getElementById('ui').innerHTML = '';
-    if (GG.powers) GG.powers.ensure();
     if (s.board) { GG.world.setScene(Math.max(0, s.act - 1), s.board); GG.world.syncPawns(); }
     if (next !== 'act' || s.act > 0) hud.show(true);
     const info = GG.resumeInfo({ live: s, cp: { next, state: s } });
@@ -139,7 +150,7 @@ window.GG = window.GG || {};
     switch (next) {
       case 'turn': return game.turn();
       case 'round': return game.startRound();
-      case 'actShop': return game.actEnd();
+      case 'actEnd': return game.actEnd();
       case 'slut': return GG.go('finale');
       default: return game.startAct(s.act + 1);
     }
@@ -169,40 +180,31 @@ window.GG = window.GG || {};
     }
     team.catchup = game.isCatchup(team);
     const pity = team.catchup ? U.pick(GG.data('medlidenhed') || ['']) : '';
-    let first = true, dueled = false, turbo = false;
+    let first = true, dueled = false;
     const r = GG.roast.turnStart(team);
     for (;;) {
       const duelBtn = !dueled && GG.duel.canDuel(team) ? `<button class="btn alt" data-choice="duel">${GG.t('udfordrKnap', { n: team.duelsLeft })} <span class="key">D</span></button>` : '';
-      const tb = GG.items.get('turbo');
-      const turboBtn = !turbo && team.inv.turbo > 0 ? `<button class="btn gold" data-choice="turbo">${GG.t('brugTurbo', { ikon: tb.ikon, navn: tb.navn })}</button>` : '';
       const badges = [
         team.catchup ? `<div class="badge catchup">${GG.t('medlidenhedMaerke')}<span>${pity}</span></div>` : '',
         s.ev.double === s.round ? `<div class="badge dbl">${GG.t('dobbeltMaerke')}</div>` : '',
-        turbo ? `<div class="badge">${GG.t('turboKlar', { ikon: tb.ikon, navn: tb.navn })}</div>` : '',
+        game.lastRound() ? `<div class="badge">${GG.t('sidsteRunde')}</div>` : '',
       ].join('');
       GG.scroll.open(`<h2>${GG.t('turTitel', { hold: team.name })}</h2>${heroHtml(team)}${badges}
         ${first ? GG.roast.html(r) : `<p class="center">${GG.t('nuRul')}</p>`}
-        <div class="row-btns"><button class="btn" data-choice="rul" data-space>${GG.t('rulKnap')} <span class="key">␣</span></button>${duelBtn}${turboBtn}</div>
-        ${GG.powers.buttons(team, 'tur')}`, { size: 'wide' });
+        <div class="row-btns"><button class="btn" data-choice="rul" data-space>${GG.t('rulKnap')} <span class="key">␣</span></button>${duelBtn}</div>`, { size: 'wide' });
       const c = await GG.waitChoice();
       if (c === 'duel' && !dueled) { await GG.scroll.close(); dueled = await GG.duel.run(team); first = false; continue; }
-      if (c === 'turbo' && !turbo && team.inv.turbo > 0) { team.inv.turbo--; turbo = true; first = false; hud.update(); continue; }
-      if (GG.powers.isChoice(c)) { await GG.powers.use(c, team); first = false; continue; }
       break;
     }
     await GG.scroll.close();
     GG.world.highlight = [];
     let n = await GG.rollDice(game.forcedRoll);
     game.forcedRoll = null;
-    if (turbo) {
-      const n2 = await GG.rollDice();
-      GG.toast(GG.t('turboToast', { a: n, b: n2, n: n + n2 }), 3000);
-      n += n2;
-    }
     if (team.catchup) { n += 1; GG.toast(GG.t('medlidenhedToast', { n }), 3500); }
     await game.moveSteps(team, n);
     await game.checkTrap(team);
     await game.resolveTile(team);
+    await game.checkGoal(team); // fx hvis et Chancen-kort førte holdet i mål
     if (GG.lyn) await GG.lyn.maybe(team);
     game.endTurn(team);
   };
@@ -227,7 +229,7 @@ window.GG = window.GG || {};
 
   game.askFork = async function (node) {
     const ui = document.getElementById('ui');
-    GG.world.highlight = node.next.slice();
+    GG.world.forks = node.next.slice();
     const box = document.createElement('div');
     box.className = 'fork-box panel paper-tex';
     box.innerHTML = `<div>${GG.t('gaffelTitel')}</div><div class="row-btns">${node.next.map((id, i) => {
@@ -237,7 +239,7 @@ window.GG = window.GG || {};
     ui.appendChild(box);
     const c = await GG.waitChoice();
     box.remove();
-    GG.world.highlight = [];
+    GG.world.forks = [];
     return +c;
   };
 
@@ -280,7 +282,6 @@ window.GG = window.GG || {};
         await game.judgeResult(team, res);
         break;
       }
-      case 'shop': await GG.shop.open(team, 'felt'); break;
       case 'bonus': {
         const n = game.boost(U.int(1, 2));
         GG.addScore(team, n);
@@ -295,19 +296,7 @@ window.GG = window.GG || {};
       }
       case 'nisse_says': await game.nisseSays(team); break;
       case 'chance': await GG.chance.draw(team); break;
-      case 'goal': {
-        const n = game.boost(3);
-        GG.addScore(team, n);
-        GG.fx.burst(240, 120, GG.data('burstColors'), 120);
-        GG.scroll.open(`<h2>${GG.t('maalTitel')}</h2><div class="result-big good">${GG.t('plusSmil', { n })}</div>${GG.roast.block('maal', team)}
-          <p class="center">${GG.t('maalTilbage')}</p><div class="row-btns"><button class="btn" data-choice="ok" data-space>${GG.t('videre')} <span class="key">␣</span></button></div>`);
-        await GG.waitChoice();
-        await GG.scroll.close();
-        team.pos = s.board.start;
-        team.lastFork = null;
-        await GG.world.moveTeamTo(team, s.board.start, 1.2);
-        return;
-      }
+      case 'goal': return game.checkGoal(team);
       default: {
         GG.roast.boredom(8);
         GG.scroll.open(`<h2>${GG.t('tomtFeltTitel')}</h2>${GG.roast.block('tomtFelt', team)}
@@ -315,6 +304,26 @@ window.GG = window.GG || {};
         await GG.waitChoice();
       }
     }
+    await GG.scroll.close();
+  };
+
+  /* Holdet er i mål: bonus efter placering. Holdet bliver stående, og runden bliver aktens sidste. */
+  game.GOAL = [5, 3];
+  game.checkGoal = async function (team) {
+    const s = S();
+    if (team.pos !== s.board.goal || GG.inGoal(team)) return;
+    if (GG.undo) GG.undo.push(GG.tt('undoMaal', { hold: team.name }));
+    const first = !s.finishers.length;
+    s.finishers.push(team.id);
+    team.lastFork = null;
+    const n = game.boost(game.GOAL[first ? 0 : 1]);
+    GG.addScore(team, n);
+    GG.sfx('klaret');
+    GG.fx.burst(240, 120, GG.data('burstColors'), 160);
+    GG.scroll.open(`<div class="sub">${U.esc(team.name)}</div><h2>${GG.t('maalTitel')}</h2><div class="result-big good">${GG.t('plusSmil', { n })}</div>
+      <div class="answer">${GG.t(first ? 'maalFoerst' : 'maalOgsaa')}</div>${GG.roast.block('maal', team)}
+      <div class="row-btns"><button class="btn" data-choice="ok" data-space>${GG.t('videre')} <span class="key">␣</span></button></div>`, { size: 'wide' });
+    await GG.waitChoice();
     await GG.scroll.close();
   };
 
@@ -347,7 +356,7 @@ window.GG = window.GG || {};
     await GG.waitChoice();
   };
 
-  /* Bedømmelse + "Rummet underkender" + Ekstra liv / Feltråb + indhentningsbonus + dobbelte smil + præmie */
+  /* Bedømmelse + "Rummet underkender" + indhentningsbonus + doubler + dobbelte smil + præmie */
   game.judgeResult = async function (team, res) {
     if (!res || res.skipped) return;
     const s = S();
@@ -357,11 +366,14 @@ window.GG = window.GG || {};
     if (res.noJudge) return;
     const info = GG.challenges.info()[res.type] || { title: '' };
     const pointsMode = res.points != null;
+    const dbl = team.flags.dobbelt && !GG.powers.NO_DOUBLE.includes(res.type);
+    if (dbl) team.flags.dobbelt = false;
     let ok = res.ok;
     let given = 0;
     const want = (k) => {
       let n = pointsMode ? res.points : k && !res.prize ? 2 : 0;
       if (k && team.catchup) n += 1;
+      if (dbl) n *= 2;
       return game.boost(n);
     };
     const apply = (k) => { const d = want(k) - given; if (d) GG.addScore(team, d, { ignoreShield: true, kind: d < 0 ? 'adjust' : undefined }); given = want(k); };
@@ -379,20 +391,16 @@ window.GG = window.GG || {};
     const show = () => {
       const extra = [
         res.label && !pointsMode ? `<div class="sub">${res.label}</div>` : '',
+        dbl ? `<div class="gear small">${GG.t(given > 0 ? 'kortDobbeltGevinst' : 'kortDobbeltTab', { ikon: GG.items.get('dobbelt').ikon })}</div>` : '',
         ok && team.catchup ? `<div class="gear small">${GG.t('medlidenhedSmil')}</div>` : '',
         given > 0 && s.ev.double === s.round ? `<div class="gear small">${GG.t('dobbeltLinje')}</div>` : '',
         res.prize ? `<div class="gear small">${ok ? GG.t('praemieVundet') : GG.t('praemieLinje')}</div>` : '',
       ].join('');
-      const liv = GG.items.get('liv');
-      const retry = !ok ? [
-        team.inv.liv > 0 ? `<button class="btn gold" data-choice="liv">${GG.t('brugLiv', { ikon: liv.ikon, navn: liv.navn })}</button>` : '',
-      ].join('') : '';
       GG.scroll.set(`<h2>${info.title}</h2>
         <div class="result-big ${ok ? 'good' : 'bad'}${pointsMode ? ' small' : ''}">${pointsMode ? res.label || GG.t('rygResultat', { n: res.points, m: res.of }) : ok ? GG.t('klaretStor') : GG.t('ikkeKlaretStor')}</div>
         <div class="answer">${given ? GG.t('plusSmil', { n: given }) : GG.t('nulSmil')}</div>${extra}${quip}
         <div class="row-btns"><button class="btn" data-choice="ok" data-space>${GG.t('videre')} <span class="key">␣</span></button>
-        ${!pointsMode && !overruled ? `<button class="btn ghost" data-choice="underkend">${GG.t('underkendKnap')}</button>` : ''}${retry}</div>
-        ${!ok ? GG.powers.buttons(team, 'fail') : ''}`);
+        ${!pointsMode && !overruled ? `<button class="btn ghost" data-choice="underkend">${GG.t('underkendKnap')}</button>` : ''}</div>`);
     };
     for (;;) {
       show();
@@ -408,14 +416,6 @@ window.GG = window.GG || {};
         if (GG.stats) GG.stats.streak(team);
         GG.sfx('underkend');
         continue;
-      }
-      let again = false;
-      if (c === 'liv' && !ok && team.inv.liv > 0) { team.inv.liv--; hud.update(); again = true; }
-      if (GG.powers.isChoice(c) && !ok) again = (await GG.powers.use(c, team)) === 'retry';
-      if (again) {
-        const type = GG.challenges[res.type] && GG.challenges[res.type].feasible(team) ? res.type : null;
-        const r2 = await GG.challenges.run(team, type, { retry: true });
-        return game.judgeResult(team, r2);
       }
       break;
     }
@@ -449,26 +449,27 @@ window.GG = window.GG || {};
   /* ---------- Turskift ---------- */
   game.endTurn = async function (team) {
     const s = S();
-    if (team && team.flags.extraTurn && !game.endActNow) {
+    if (team && team.flags.extraTurn && !game.endActNow && !GG.inGoal(team)) {
       team.flags.extraTurn = false;
       GG.toast(GG.t('ekstraTurToast', { hold: team.name }));
       return later(() => game.turn(), 400);
     }
     s.turnIndex++;
-    const actOver = game.endActNow || (s.turnIndex >= s.order.length && s.roundInAct >= s.roundsPerAct);
+    const actOver = game.endActNow || (s.turnIndex >= s.order.length && game.lastRound());
     if (!actOver && s.turnIndex < s.order.length) { GG.checkpoint('turn'); return later(() => game.turn()); }
     // Runden (eller akten) er slut
     await game.roundEnd(actOver && s.act >= s.acts);
     if (!actOver) { GG.checkpoint('round'); return later(() => game.startRound()); }
     game.endActNow = false;
-    GG.checkpoint('actShop');
+    GG.checkpoint('actEnd');
     later(() => game.actEnd());
   };
-  /* Aktens slutning: Sortbørsen åbner for alle hold (sidste plads først) */
+  /* Aktens slutning */
   game.actEnd = async function () {
     const s = S();
     hud.show(true);
-    await GG.shop.actEnd();
+    const w = GG.teamById(s.finishers[0]);
+    await GG.banner(GG.t('aktSlut', { n: s.act }), w ? GG.t('aktSlutVinder', { hold: w.name }) : '', 2600);
     if (s.act < s.acts) { GG.checkpoint('act'); return later(() => game.startAct(s.act + 1)); }
     // Efter sidste akt: Nissens gåde → højdepunkter → prisuddeling → vinder og slutrulle
     later(() => GG.go('finale'));
@@ -500,7 +501,7 @@ window.GG = window.GG || {};
     flyer: () => GG.fx.forceFlyer(),
     lyn: () => (GG.lyn.forced = true),
     event: (id) => (GG.events.forced = id),
-    item: (teamIdx, id, n) => { const t = S().teams[teamIdx]; if (id === 'skjold') t.fx.skjold = true; else t.inv[id] = (t.inv[id] || 0) + (n || 1); hud.update(); },
+    item: (teamIdx, id, n) => GG.items.give(S().teams[teamIdx], id, n),
     harm: (teamIdx, id) => GG.items.harm(null, S().teams[teamIdx], id),
     score: (teamIdx, n) => GG.addScore(S().teams[teamIdx], n),
   };

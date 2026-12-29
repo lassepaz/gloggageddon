@@ -225,7 +225,7 @@ window.GG = window.GG || {};
       const parts = GG.sprites.parts();
       // ugyldige dele (fx efter temaskift) → tilfældig
       if (!p.look || !parts.hats.find((h) => h.id === p.look.hat) || !parts.outfits.find((o) => o.id === p.look.outfit)) p.look = randomLook();
-      if (!p.power || !GG.powers.list().some((k) => k.id === p.power)) p.power = U.pick(GG.powers.list()).id;
+      GG.powers.ensure();
       this.render();
     },
     ordered() {

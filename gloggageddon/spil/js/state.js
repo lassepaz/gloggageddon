@@ -3,7 +3,9 @@
 window.GG = window.GG || {};
 (function (GG) {
   'use strict';
-  GG.STATE_VERSION = 2;
+  GG.STATE_VERSION = 3;
+  GG.calm = true; // rolig skærm: ingen vandrende zombier, ingen flyver, ingen rysten, færre partikler (se også .calm i spil.css)
+  document.documentElement.classList.toggle('calm', GG.calm);
 
   GG.freshStats = () => ({
     earned: {}, lost: {}, spent: {},        // smil pr. hold
@@ -13,7 +15,7 @@ window.GG = window.GG || {};
     challenges: {},                         // type → {ok, fail}
     roasts: {},                             // spiller-id → antal roasts
     fastest: null, slowest: null,           // {type, sek, team}
-    events: [], powers: [],
+    events: [],
     perf: {},                               // spiller-id → type → {ok, fail} (den der mimede/tegnede)
     teamCh: {},                             // hold-id → type → {ok, fail}
     maxFail: {},                            // hold-id → flest fejl i træk
@@ -26,14 +28,15 @@ window.GG = window.GG || {};
       scene: 'setup',
       seed: GG.util.newSeed(),
       settings: { theme: 'jul', length: 'hurtig', drinks: false, nisse: 'Ludvig', lyd: true, lydStyrke: 0.7 },
-      players: [],      // {id, name, facts:{felt:værdi}, line, look:{…}, hasCode, power, powerAct}
-      teams: [],        // {id, name, color, players:[id], score, pos, lastFork, path, flags:{}, duelsLeft, streak, inv, fx, lastLoss, catchup}
+      players: [],      // {id, name, facts:{felt:værdi}, line, look:{…}, hasCode, power} – power = startkort
+      teams: [],        // {id, name, color, players:[id], score, pos, lastFork, path, flags:{}, duelsLeft, streak, inv:{dobbelt,skip,skjold}, catchup}
       order: [],        // holdenes rækkefølge (indeks i teams)
       act: 0,
       acts: 1,
-      roundsPerAct: 4,
-      round: 0,         // global runde 1..acts*roundsPerAct
-      roundInAct: 0,
+      maxRounds: 8,     // sikkerhedsloft pr. akt – normalt slutter akten, når første hold er i mål
+      round: 0,         // runder i alt
+      roundInAct: 0,    // runde i denne akt (den, der vises)
+      finishers: [],    // hold-id'er i mål i denne akt, i rækkefølge
       turnIndex: 0,
       board: null,      // aktuelt kort {seed, env, nodes:[{id,x,y,type,next:[],fork}], start, goal}
       turn: null,
@@ -46,7 +49,7 @@ window.GG = window.GG || {};
       tutorialSeen: false,
       traps: [],        // {node, by} – usynlige fælder fra "Grinchens nat"
       missions: [],     // {pid, team, text, round} – hemmelige missioner
-      ev: { double: null, shopClosedAct: null, last: 0 }, // begivenheder
+      ev: { double: null, shopClosedRound: null, last: 0 }, // begivenheder
       stats: GG.freshStats(),
       figLines: [],     // figur-replikker der er brugt i dette spil (ingen gentagelser)
       finale: null,     // Nissens gåde (finale.js)
@@ -58,14 +61,14 @@ window.GG = window.GG || {};
   GG.teamDefaults = function (t) {
     t.flags = t.flags || {};
     t.streak = t.streak || { fail: 0, win: 0 };
-    t.inv = Object.assign({ turbo: 0, liv: 0, kilde: 0, hint: 0 }, t.inv || {});
-    t.fx = Object.assign({ venstre: false, gas: false, skjold: false }, t.fx || {});
-    if (t.lastLoss == null) t.lastLoss = 0;
+    t.inv = Object.assign({ dobbelt: 0, skip: 0, skjold: 0 }, t.inv || {});
     t.catchup = !!t.catchup;
     return t;
   };
 
-  /* Opgraderer et gemt spil fra en ældre version */
+  /* Version 3 har et nyt kort og nye regler – ældre gemte spil kan ikke fortsættes */
+  GG.canUseSave = (v) => v >= 3 && v <= GG.STATE_VERSION;
+  /* Udfylder manglende felter i et gemt spil */
   GG.migrateState = function (s) {
     const fresh = GG.createState();
     Object.keys(fresh).forEach((k) => { if (s[k] === undefined) s[k] = fresh[k]; });
@@ -73,7 +76,7 @@ window.GG = window.GG || {};
     s.ev = Object.assign({}, fresh.ev, s.ev || {});
     s.stats = Object.assign(GG.freshStats(), s.stats || {});
     (s.teams || []).forEach(GG.teamDefaults);
-    (s.players || []).forEach((p) => { if (p.power === undefined) p.power = null; if (p.powerAct === undefined) p.powerAct = null; });
+    (s.players || []).forEach((p) => { if (p.power === undefined) p.power = null; });
     s.v = GG.STATE_VERSION;
     return s;
   };
@@ -83,7 +86,7 @@ window.GG = window.GG || {};
   GG.saveState = () => JSON.stringify(GG.state);
   GG.loadState = function (json) {
     const s = typeof json === 'string' ? JSON.parse(json) : json;
-    if (!s || !s.v || s.v > GG.STATE_VERSION || !Array.isArray(s.players)) throw new Error('Ukendt gemt spil');
+    if (!s || !GG.canUseSave(s.v) || !Array.isArray(s.players)) throw new Error('Ukendt gemt spil');
     GG.state = GG.migrateState(s);
     return GG.state;
   };
@@ -111,14 +114,15 @@ window.GG = window.GG || {};
     const ts = GG.state.teams.filter((t) => t !== exceptTeam).slice().sort((a, b) => b.score - a.score);
     return ts[0] || null;
   };
-  GG.totalRounds = () => GG.state.acts * GG.state.roundsPerAct;
+  GG.inGoal = (team) => GG.state.finishers.includes(team.id);
 
-  /* Smil-ændring. Chancens skjold (flags.shield) blokerer ét tab. Kan ikke gå under 0. Returnerer faktisk ændring.
-     opts.kind: 'spend' (køb i butikken), 'adjust' (rettelse) – tæller ikke som tab til Førstehjælp. */
+  /* Smil-ændring. Et skjold (inv.skjold) blokerer ét tab. Kan ikke gå under 0. Returnerer faktisk ændring.
+     opts.kind: 'spend' (køb i butikken), 'adjust' (rettelse). */
   GG.addScore = function (team, delta, opts) {
     opts = opts || {};
-    if (delta < 0 && team.flags.shield && !opts.ignoreShield) {
-      team.flags.shield = false;
+    if (delta < 0 && team.score > 0 && team.inv.skjold > 0 && !opts.ignoreShield) {
+      if (GG.undo) GG.undo.push(GG.tt('undoSmil', { hold: team.name, d: 0 }));
+      team.inv.skjold--;
       if (GG.toast) GG.toast(GG.t('skjoldBrugt', { hold: team.name }));
       if (GG.hud) GG.hud.update();
       return 0;
@@ -130,7 +134,6 @@ window.GG = window.GG || {};
     if (d) {
       if (GG.stats) GG.stats.score(team, d, opts.kind);
       if (opts.kind !== 'spend' && GG.sfx) GG.sfx(d > 0 ? 'smilPlus' : 'smilMinus');
-      if (d < 0 && !opts.kind) team.lastLoss = (team.lastLoss || 0) - d;
     }
     if (GG.hud) GG.hud.update();
     return d;
